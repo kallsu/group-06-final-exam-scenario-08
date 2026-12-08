@@ -1,0 +1,61 @@
+{
+  "architecture": "Gateway carries device events to ingestion, PostgreSQL and the dashboard.",
+  "requirements": [
+    {
+      "id": "US-01",
+      "implementation": "Synthetic shape example. Replace with actual implementation.",
+      "evidence_refs": [
+        "SCENARIO.md"
+      ]
+    },
+    {
+      "id": "US-02",
+      "implementation": "Synthetic shape example. Replace with actual implementation.",
+      "evidence_refs": [
+        "SCENARIO.md"
+      ]
+    },
+    {
+      "id": "US-03",
+      "implementation": "Synthetic shape example. Replace with actual implementation.",
+      "evidence_refs": [
+        "SCENARIO.md"
+      ]
+    },
+    {
+      "id": "US-04",
+      "implementation": "Synthetic shape example. Replace with actual implementation.",
+      "evidence_refs": [
+        "SCENARIO.md"
+      ]
+    },
+    {
+      "id": "US-05",
+      "implementation": "Synthetic shape example. Replace with actual implementation.",
+      "evidence_refs": [
+        "SCENARIO.md"
+      ]
+    },
+    {
+      "id": "US-06",
+      "implementation": "Synthetic shape example. Replace with actual implementation.",
+      "evidence_refs": [
+        "SCENARIO.md"
+      ]
+    },
+    {
+      "id": "US-07",
+      "implementation": "Synthetic shape example. Replace with actual implementation.",
+      "evidence_refs": [
+        "SCENARIO.md"
+      ]
+    }
+  ],
+  "baseline_differences": "Lesson 11 starter simulates connected-home devices and manual air-conditioner/fan control with reported state, but has no race-car model or automatic overtake rule. Extend its telemetry, SQL, dashboard and command pattern with one reusable six-sensor car model instantiated as CAR-01 and CAR-02, one four-guard overtake rule, cooling, tyre warning and a shared two-car history view.",
+  "startup_refs": [
+    "README.md",
+    "compose.yaml"
+  ],
+  "responsible_data_handling": "Use synthetic car IDs CAR-01 and CAR-02 and one invented Grand Prix run; no live race feed, driver identity or real location.",
+  "limitations": "This example does not report a completed prototype."
+}
