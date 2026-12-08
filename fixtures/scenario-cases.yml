@@ -1,0 +1,1197 @@
+{
+  "scenario_id": "S08",
+  "title": "F1 Insight Hub",
+  "device_behaviours": [
+    {
+      "id": "S08-B01",
+      "sensor_type": "speed km/h",
+      "actuator_type": "overtake control",
+      "condition": "speed 100 to 300 km/h",
+      "command": "enable overtake",
+      "reported_state": "enabled",
+      "simulated_effect": "acceleration rises by 0.5 m/s^2",
+      "verification": "Inject S08-X01, issue authorised network command, observe reported state and effect for CAR-01."
+    },
+    {
+      "id": "S08-B02",
+      "sensor_type": "throttle %",
+      "actuator_type": "overtake control",
+      "condition": "throttle at least 70%",
+      "command": "enable overtake",
+      "reported_state": "enabled",
+      "simulated_effect": "acceleration rises by 0.5 m/s^2",
+      "verification": "Inject S08-X02, issue authorised network command, observe reported state and effect for CAR-01."
+    },
+    {
+      "id": "S08-B03",
+      "sensor_type": "brake pressure bar",
+      "actuator_type": "overtake control",
+      "condition": "brake below 5 bar",
+      "command": "enable or deactivate overtake",
+      "reported_state": "enabled or disabled",
+      "simulated_effect": "braking deactivates overtake and acceleration returns to baseline",
+      "verification": "Inject S08-X03, issue authorised network command, observe reported state and effect for CAR-01."
+    },
+    {
+      "id": "S08-B04",
+      "sensor_type": "engine temperature deg C",
+      "actuator_type": "cooling control",
+      "condition": "temperature above 105 deg C",
+      "command": "increase cooling",
+      "reported_state": "high",
+      "simulated_effect": "engine temperature falls by 3 deg C",
+      "verification": "Inject S08-X04, issue authorised network command, observe reported state and effect for CAR-01."
+    },
+    {
+      "id": "S08-B05",
+      "sensor_type": "tyre temperature deg C",
+      "actuator_type": "warning display",
+      "condition": "outside 80 to 110 deg C",
+      "command": "show warning",
+      "reported_state": "warning",
+      "simulated_effect": "team warning is visible",
+      "verification": "Inject S08-X05, issue authorised network command, observe reported state and effect for CAR-01."
+    },
+    {
+      "id": "S08-B06",
+      "sensor_type": "battery charge %",
+      "actuator_type": "overtake control",
+      "condition": "charge at least 20%",
+      "command": "enable overtake",
+      "reported_state": "enabled",
+      "simulated_effect": "active overtake consumes 2 percentage points charge",
+      "verification": "Inject S08-X06, issue authorised network command, observe reported state and effect for CAR-01."
+    }
+  ],
+  "workflow_rules": [
+    {
+      "id": "S08-G01",
+      "description": "composite overtake guard",
+      "inputs": [
+        "speed 100 to 300 km/h inclusive, throttle at least 70%, brake below 5 bar, battery at least 20%; re-evaluate on braking or low charge"
+      ],
+      "output": "allow only when all four hold; otherwise disable",
+      "verification": "Run S08-C07; inspect SQL and browser status."
+    },
+    {
+      "id": "S08-G02",
+      "description": "cooling threshold",
+      "inputs": [
+        "engine temperature above 105 deg C"
+      ],
+      "output": "cool and lower temperature",
+      "verification": "Run S08-C08; inspect SQL and browser status."
+    },
+    {
+      "id": "S08-G03",
+      "description": "tyre operating band",
+      "inputs": [
+        "tyre outside 80 to 110 deg C"
+      ],
+      "output": "warn",
+      "verification": "Run S08-C09; inspect SQL and browser status."
+    },
+    {
+      "id": "S08-G04",
+      "description": "two-car comparison",
+      "inputs": [
+        "CAR-01 and CAR-02 use same model"
+      ],
+      "output": "side-by-side current and historical readings",
+      "verification": "Run S08-C10; inspect SQL and browser status."
+    },
+    {
+      "id": "S08-G05",
+      "description": "command and connection history",
+      "inputs": [
+        "car link lost"
+      ],
+      "output": "mark stale, retain last timestamp and reject command",
+      "verification": "Run S08-C11; inspect SQL and browser status."
+    }
+  ],
+  "public_cases": [
+    {
+      "id": "S08-C01",
+      "requirement_ids": [
+        "S08-R01"
+      ],
+      "given": "Synthetic CAR-01 reading satisfies speed 100 to 300 km/h.",
+      "when": "Inject S08-X01 and issue enable overtake through authorised network control.",
+      "then": "overtake control reports enabled; acceleration rises by 0.5 m/s^2.",
+      "fixture_ids": [
+        "S08-X01"
+      ],
+      "check_ids": [
+        "F01",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S08-C02",
+      "requirement_ids": [
+        "S08-R02"
+      ],
+      "given": "Synthetic CAR-01 reading satisfies throttle at least 70%.",
+      "when": "Inject S08-X02 and issue enable overtake through authorised network control.",
+      "then": "overtake control reports enabled; acceleration rises by 0.5 m/s^2.",
+      "fixture_ids": [
+        "S08-X02"
+      ],
+      "check_ids": [
+        "F02",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S08-C03",
+      "requirement_ids": [
+        "S08-R03"
+      ],
+      "given": "Synthetic CAR-01 reading satisfies brake below 5 bar.",
+      "when": "Inject S08-X03 and issue enable or deactivate overtake through authorised network control.",
+      "then": "overtake control reports enabled or disabled; braking deactivates overtake and acceleration returns to baseline.",
+      "fixture_ids": [
+        "S08-X03"
+      ],
+      "check_ids": [
+        "F03",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S08-C04",
+      "requirement_ids": [
+        "S08-R04"
+      ],
+      "given": "Synthetic CAR-01 reading satisfies temperature above 105 deg C.",
+      "when": "Inject S08-X04 and issue increase cooling through authorised network control.",
+      "then": "cooling control reports high; engine temperature falls by 3 deg C.",
+      "fixture_ids": [
+        "S08-X04"
+      ],
+      "check_ids": [
+        "F04",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S08-C05",
+      "requirement_ids": [
+        "S08-R05"
+      ],
+      "given": "Synthetic CAR-01 reading satisfies outside 80 to 110 deg C.",
+      "when": "Inject S08-X05 and issue show warning through authorised network control.",
+      "then": "warning display reports warning; team warning is visible.",
+      "fixture_ids": [
+        "S08-X05"
+      ],
+      "check_ids": [
+        "F05",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S08-C06",
+      "requirement_ids": [
+        "S08-R06"
+      ],
+      "given": "Synthetic CAR-01 reading satisfies charge at least 20%.",
+      "when": "Inject S08-X06 and issue enable overtake through authorised network control.",
+      "then": "overtake control reports enabled; active overtake consumes 2 percentage points charge.",
+      "fixture_ids": [
+        "S08-X06"
+      ],
+      "check_ids": [
+        "F05",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S08-C07",
+      "requirement_ids": [
+        "S08-R07"
+      ],
+      "given": "Fixed synthetic fields: {\"battery_pct\": 30, \"brake_bar\": 0, \"speed_kmh\": 100, \"throttle_pct\": 70}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "both cars enable when all four guards hold at speed 100 km/h, throttle 70%, brake 0 bar, charge 30%; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S08-X07"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S08-C08",
+      "requirement_ids": [
+        "S08-R08"
+      ],
+      "given": "Fixed synthetic fields: {\"engine_temperature_deg_c\": 108}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "cooling high; temperature falls 108 to 105 deg C; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S08-X08"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S08-C09",
+      "requirement_ids": [
+        "S08-R09"
+      ],
+      "given": "Fixed synthetic fields: {\"tyre_temperature_deg_c\": 115}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "tyre warning visible at 115 deg C; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S08-X09"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S08-C10",
+      "requirement_ids": [
+        "S08-R10"
+      ],
+      "given": "Fixed synthetic fields: {\"battery_pct\": 30, \"brake_bar\": 0, \"cars\": [{\"device_id\": \"CAR-01\", \"speed_kmh\": 99}, {\"device_id\": \"CAR-02\", \"speed_kmh\": 100}], \"throttle_pct\": 70}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "CAR-01 at 99 km/h denied; CAR-02 at 100 km/h eligible in one model and view; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S08-X10"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S08-C11",
+      "requirement_ids": [
+        "S08-R11"
+      ],
+      "given": "Fixed synthetic fields: {\"car_id\": \"CAR-01\", \"last_command\": \"off\", \"link_state\": \"stale\"}.",
+      "when": "Inject the fixture and inspect raw, SQL, browser and reported state; reset and test the adjacent boundary described by the rule.",
+      "then": "CAR-01 stale alert; new command denied and last timestamp retained; SQL/browser agree on source event ID and status.",
+      "fixture_ids": [
+        "S08-X11"
+      ],
+      "check_ids": [
+        "F11",
+        "F12",
+        "F13"
+      ]
+    },
+    {
+      "id": "S08-C20",
+      "requirement_ids": [
+        "S08-R20"
+      ],
+      "given": "CAR-01 engine_temperature is 108 deg C with scoped synthetic event ID.",
+      "when": "Publish fixed event; inspect independent MQTT observation, raw row, SQL row and phone view.",
+      "then": "One raw and one SQL row for s08-trace-01: engine_temperature = 108 deg C, cooling_required = true; phone browser shows identical source event ID, value, unit and status.",
+      "fixture_ids": [
+        "S08-X20"
+      ],
+      "check_ids": [
+        "E14",
+        "E15",
+        "E17",
+        "E18",
+        "E19",
+        "E20",
+        "E21",
+        "E22",
+        "E23",
+        "F14"
+      ]
+    },
+    {
+      "id": "S08-C21",
+      "requirement_ids": [
+        "S08-R21"
+      ],
+      "given": "Required numeric value is missing.",
+      "when": "Inject malformed JSON value through simulator.",
+      "then": "Rejected; no raw row and no SQL row for event ID.",
+      "fixture_ids": [
+        "S08-X21"
+      ],
+      "check_ids": [
+        "F07",
+        "F08",
+        "F09"
+      ]
+    },
+    {
+      "id": "S08-C22",
+      "requirement_ids": [
+        "S08-R22"
+      ],
+      "given": "Authorised operator, CAR-01 and all four eligibility guards satisfied.",
+      "when": "Send enable-overtake and observe the separate state report.",
+      "then": "Overtake reports enabled, acceleration rises by 0.5 m/s^2 and state identifies the command.",
+      "fixture_ids": [
+        "S08-X22"
+      ],
+      "check_ids": [
+        "E24",
+        "F15",
+        "F17",
+        "F18"
+      ]
+    },
+    {
+      "id": "S08-C23",
+      "requirement_ids": [
+        "S08-R23"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Publish same event ID twice",
+      "then": "Exactly one raw and one SQL record; duplicate recorded without duplicate effect.",
+      "fixture_ids": [
+        "S08-X23"
+      ],
+      "check_ids": [
+        "F19",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S08-C24",
+      "requirement_ids": [
+        "S08-R24"
+      ],
+      "given": "Clean run; failed and fresh event IDs absent from raw and SQL.",
+      "when": "Inject one SQL write failure for failed ID, restore writes, query failed ID, then publish fresh post-restore ID.",
+      "then": "Failed ID: raw present, SQL absent (missed unless explicit documented replay is run). Fresh ID: one raw and one SQL row. Evidence states whether failed ID was missed or recovered; no implicit retry claim.",
+      "fixture_ids": [
+        "S08-X24"
+      ],
+      "check_ids": [
+        "F20",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S08-C25",
+      "requirement_ids": [
+        "S08-R25"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Publish invalid numeric field",
+      "then": "Rejected with reason; neither raw nor SQL row created.",
+      "fixture_ids": [
+        "S08-X25"
+      ],
+      "check_ids": [
+        "F21",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S08-C26",
+      "requirement_ids": [
+        "S08-R26"
+      ],
+      "given": "Clean synthetic run with known event-ID lookup.",
+      "when": "Stop SQL read or inject read failure",
+      "then": "API returns safe HTTP 503 without internal details; after restart, same event is readable.",
+      "fixture_ids": [
+        "S08-X26"
+      ],
+      "check_ids": [
+        "F22",
+        "F23",
+        "F25"
+      ]
+    },
+    {
+      "id": "S08-C30",
+      "requirement_ids": [
+        "S08-R30"
+      ],
+      "given": "Fixed synthetic task: CAR-01 has speed 99 km/h and CAR-02 has speed 100 km/h; both throttle 70%, brake 0 bar and charge 30%. Correct answer: CAR-01 is overtake-ineligible; CAR-02 is eligible.",
+      "when": "Present the identical task to the same role; time manual baseline and implemented prototype from task presentation to correct answer with the same stopwatch procedure.",
+      "then": "Record two observed elapsed times in s and their prototype-minus-baseline difference in s; answer is correct in both runs. Before execution, elapsed times and difference are null; annual net/payback remain null without sourced frequency/cost data.",
+      "fixture_ids": [
+        "S08-X30",
+        "S08-X31"
+      ],
+      "check_ids": [
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q16",
+        "Q17",
+        "Q18",
+        "Q19",
+        "Q20"
+      ]
+    },
+    {
+      "id": "S08-C31",
+      "requirement_ids": [
+        "S08-R31"
+      ],
+      "given": "One simulator run has CAR-01 and CAR-02, each with speed 100 km/h, throttle 70%, brake 0 bar, charge 20%.",
+      "when": "Enable both; then independently change speed to 99 km/h, throttle to 69%, brake to 5 bar and charge to 19% on CAR-01, resetting before each check.",
+      "then": "At 100 and 300 km/h inclusive, throttle 70%, brake 0 bar and charge 20%, initial enable commands for both cars are accepted. One active tick adds 0.5 m/s^2 acceleration and consumes 2 charge percentage points. On the next evaluation, both cars at 18% disable. In separate reset variants 99 or 301 km/h, throttle 69%, brake 5 bar or charge 19% denies or deactivates only CAR-01 while CAR-02 at 100 km/h, 70%, 0 bar and 30% remains enabled.",
+      "fixture_ids": [
+        "S08-X32"
+      ],
+      "check_ids": [
+        "F01",
+        "F02",
+        "F03",
+        "F05",
+        "F11",
+        "F17",
+        "F18"
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "S08-X01",
+      "kind": "valid_telemetry",
+      "event_id": "s08-event-01",
+      "payload": {
+        "event_id": "s08-event-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "speed km/h",
+        "value": 100,
+        "unit": "km/h",
+        "command": "enable overtake",
+        "sensor_field": "speed"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 100,
+        "processed_unit": "km/h",
+        "reported_state": "enabled",
+        "simulated_effect": "acceleration rises by 0.5 m/s^2"
+      }
+    },
+    {
+      "id": "S08-X02",
+      "kind": "valid_telemetry",
+      "event_id": "s08-event-02",
+      "payload": {
+        "event_id": "s08-event-02",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "throttle %",
+        "value": 70,
+        "unit": "%",
+        "command": "enable overtake",
+        "sensor_field": "throttle"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 70,
+        "processed_unit": "%",
+        "reported_state": "enabled",
+        "simulated_effect": "acceleration rises by 0.5 m/s^2"
+      }
+    },
+    {
+      "id": "S08-X03",
+      "kind": "valid_telemetry",
+      "event_id": "s08-event-03",
+      "payload": {
+        "event_id": "s08-event-03",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "brake pressure bar",
+        "value": 0,
+        "unit": "bar",
+        "command": "enable or deactivate overtake",
+        "sensor_field": "brake_pressure"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 0,
+        "processed_unit": "bar",
+        "reported_state": "enabled or disabled",
+        "simulated_effect": "braking deactivates overtake and acceleration returns to baseline"
+      }
+    },
+    {
+      "id": "S08-X04",
+      "kind": "valid_telemetry",
+      "event_id": "s08-event-04",
+      "payload": {
+        "event_id": "s08-event-04",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "engine temperature deg C",
+        "value": 108,
+        "unit": "deg C",
+        "command": "increase cooling",
+        "sensor_field": "engine_temperature"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 108,
+        "processed_unit": "deg C",
+        "reported_state": "high",
+        "simulated_effect": "engine temperature falls by 3 deg C"
+      }
+    },
+    {
+      "id": "S08-X05",
+      "kind": "valid_telemetry",
+      "event_id": "s08-event-05",
+      "payload": {
+        "event_id": "s08-event-05",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "tyre temperature deg C",
+        "value": 115,
+        "unit": "deg C",
+        "command": "show warning",
+        "sensor_field": "tyre_temperature"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 115,
+        "processed_unit": "deg C",
+        "reported_state": "warning",
+        "simulated_effect": "team warning is visible"
+      }
+    },
+    {
+      "id": "S08-X06",
+      "kind": "valid_telemetry",
+      "event_id": "s08-event-06",
+      "payload": {
+        "event_id": "s08-event-06",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:00:00Z",
+        "sensor_type": "battery charge %",
+        "value": 20,
+        "unit": "%",
+        "command": "enable overtake",
+        "sensor_field": "battery_charge"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 20,
+        "processed_unit": "%",
+        "reported_state": "enabled",
+        "simulated_effect": "active overtake consumes 2 percentage points charge"
+      }
+    },
+    {
+      "id": "S08-X20",
+      "kind": "valid_telemetry",
+      "event_id": "s08-trace-01",
+      "payload": {
+        "event_id": "s08-trace-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:01:00Z",
+        "value": 108,
+        "unit": "deg C",
+        "sensor_field": "engine_temperature"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 108,
+        "processed_unit": "deg C",
+        "rule_status": "cooling_required"
+      }
+    },
+    {
+      "id": "S08-X21",
+      "kind": "invalid_telemetry",
+      "event_id": "s08-bad-01",
+      "payload": {
+        "event_id": "s08-bad-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:02:00Z",
+        "value": "bad",
+        "unit": "deg C",
+        "sensor_field": "engine_temperature"
+      },
+      "expected": {
+        "status": "rejected",
+        "raw_present": false,
+        "sql_present": false
+      }
+    },
+    {
+      "id": "S08-X22",
+      "kind": "command",
+      "event_id": "s08-command-01",
+      "payload": {
+        "event_id": "s08-command-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "command": "enable overtake",
+        "role": "operator"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": false,
+        "sql_present": false,
+        "reported_state": "enabled",
+        "simulated_effect": "acceleration rises by 0.5 m/s^2"
+      }
+    },
+    {
+      "id": "S08-X23",
+      "kind": "recovery",
+      "event_id": "s08-failure-01",
+      "payload": {
+        "event_id": "s08-failure-01",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:11:00Z",
+        "failure": "duplicate delivery",
+        "value": 108,
+        "unit": "deg C",
+        "sensor_field": "engine_temperature"
+      },
+      "expected": {
+        "status": "recovered",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 108,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null,
+        "rule_status": "cooling_required"
+      }
+    },
+    {
+      "id": "S08-X24",
+      "kind": "recovery",
+      "event_id": "s08-failure-02",
+      "payload": {
+        "event_id": "s08-failure-02",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:12:00Z",
+        "failure": "failed database write",
+        "value": 108,
+        "unit": "deg C",
+        "sensor_field": "engine_temperature",
+        "write_fault": "single_injected_sql_write_error",
+        "fresh_event_id": "s08-failure-02-fresh",
+        "fresh_timestamp": "2026-11-25T12:24:01Z"
+      },
+      "expected": {
+        "status": "missed_then_fresh_recovered",
+        "raw_present": true,
+        "sql_present": false,
+        "processed_value": 108,
+        "processed_unit": "deg C",
+        "http_status_during_outage": null,
+        "rule_status": "cooling_required",
+        "fresh_raw_present": true,
+        "fresh_sql_present": true,
+        "failed_event_result": "missed unless explicit documented replay"
+      }
+    },
+    {
+      "id": "S08-X25",
+      "kind": "invalid_telemetry",
+      "event_id": "s08-failure-03",
+      "payload": {
+        "event_id": "s08-failure-03",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:13:00Z",
+        "failure": "invalid telemetry",
+        "value": "bad",
+        "unit": "deg C",
+        "sensor_field": "engine_temperature"
+      },
+      "expected": {
+        "status": "rejected",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": null,
+        "http_status_during_outage": null
+      }
+    },
+    {
+      "id": "S08-X26",
+      "kind": "recovery",
+      "event_id": "s08-failure-04",
+      "payload": {
+        "event_id": "s08-failure-04",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:14:00Z",
+        "failure": "database read outage",
+        "value": 108,
+        "unit": "deg C",
+        "sensor_field": "engine_temperature"
+      },
+      "expected": {
+        "status": "recovered",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": 108,
+        "processed_unit": "deg C",
+        "http_status_during_outage": 503,
+        "rule_status": "cooling_required"
+      }
+    },
+    {
+      "id": "S08-X30",
+      "kind": "baseline",
+      "event_id": "s08-cost-30",
+      "payload": {
+        "event_id": "s08-cost-30",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "task": "engineer seconds to identify an overtake-ineligible car",
+        "elapsed_s": null,
+        "timestamp": "2026-11-25T12:30:00Z",
+        "task_fixture": "CAR-01 has speed 99 km/h and CAR-02 has speed 100 km/h; both throttle 70%, brake 0 bar and charge 30%.",
+        "correct_answer": "CAR-01 is overtake-ineligible; CAR-02 is eligible.",
+        "timer_method": "same stopwatch from presentation to correct answer",
+        "run_mode": "baseline"
+      },
+      "expected": {
+        "status": "awaiting_observed_run",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "s",
+        "correct_answer": "CAR-01 is overtake-ineligible; CAR-02 is eligible."
+      }
+    },
+    {
+      "id": "S08-X31",
+      "kind": "prototype",
+      "event_id": "s08-cost-31",
+      "payload": {
+        "event_id": "s08-cost-31",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "task": "engineer seconds to identify an overtake-ineligible car",
+        "elapsed_s": null,
+        "timestamp": "2026-11-25T12:30:00Z",
+        "task_fixture": "CAR-01 has speed 99 km/h and CAR-02 has speed 100 km/h; both throttle 70%, brake 0 bar and charge 30%.",
+        "correct_answer": "CAR-01 is overtake-ineligible; CAR-02 is eligible.",
+        "timer_method": "same stopwatch from presentation to correct answer",
+        "run_mode": "prototype"
+      },
+      "expected": {
+        "status": "awaiting_observed_run",
+        "raw_present": false,
+        "sql_present": false,
+        "processed_value": null,
+        "processed_unit": "s",
+        "correct_answer": "CAR-01 is overtake-ineligible; CAR-02 is eligible."
+      }
+    },
+    {
+      "id": "S08-X32",
+      "kind": "valid_telemetry",
+      "event_id": "s08-two-car-guards",
+      "payload": {
+        "event_id": "s08-two-car-guards",
+        "run_id": "synthetic-run-01",
+        "timestamp": "2026-11-25T12:35:00Z",
+        "cars": [
+          {
+            "device_id": "CAR-01",
+            "speed_kmh": 100,
+            "throttle_pct": 70,
+            "brake_bar": 0,
+            "battery_pct": 20
+          },
+          {
+            "device_id": "CAR-02",
+            "speed_kmh": 100,
+            "throttle_pct": 70,
+            "brake_bar": 0,
+            "battery_pct": 20
+          }
+        ],
+        "guard_variants": [
+          {
+            "speed_kmh": 99
+          },
+          {
+            "speed_kmh": 300
+          },
+          {
+            "speed_kmh": 301
+          },
+          {
+            "throttle_pct": 69
+          },
+          {
+            "brake_bar": 5
+          },
+          {
+            "battery_pct": 19
+          }
+        ]
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "initial_overtake": "enabled for both",
+        "variant_overtake": "disabled for CAR-01 on 99, 301, 69%, 5 bar or 19%; CAR-02 remains enabled at 30%",
+        "acceleration_delta_m_s2": 0.5,
+        "battery_delta_percentage_points": -2,
+        "boundary_rule": "inclusive speed 100 to 300 km/h, throttle >=70%, brake <5 bar, charge >=20%; next tick disables if charge falls below 20%",
+        "initial_command_state": "enabled for CAR-01 and CAR-02 at 20%",
+        "after_one_tick_battery_pct": 18,
+        "next_evaluation_state": "disabled for both at 18%",
+        "boundary_speed_300": "enabled",
+        "boundary_speed_301": "disabled for CAR-01 only"
+      }
+    },
+    {
+      "id": "S08-X07",
+      "kind": "valid_telemetry",
+      "event_id": "s08-rule-07",
+      "payload": {
+        "event_id": "s08-rule-07",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:07:00Z",
+        "speed_kmh": 100,
+        "throttle_pct": 70,
+        "brake_bar": 0,
+        "battery_pct": 30
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "both cars enable when all four guards hold at speed 100 km/h, throttle 70%, brake 0 bar, charge 30%",
+        "processed_unit": "status",
+        "reported_state": "both cars enable when all four guards hold at speed 100 km/h, throttle 70%, brake 0 bar, charge 30%"
+      }
+    },
+    {
+      "id": "S08-X08",
+      "kind": "valid_telemetry",
+      "event_id": "s08-rule-08",
+      "payload": {
+        "event_id": "s08-rule-08",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:08:00Z",
+        "engine_temperature_deg_c": 108
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "cooling high; temperature falls 108 to 105 deg C",
+        "processed_unit": "status",
+        "reported_state": "cooling high; temperature falls 108 to 105 deg C"
+      }
+    },
+    {
+      "id": "S08-X09",
+      "kind": "valid_telemetry",
+      "event_id": "s08-rule-09",
+      "payload": {
+        "event_id": "s08-rule-09",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:09:00Z",
+        "tyre_temperature_deg_c": 115
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "tyre warning visible at 115 deg C",
+        "processed_unit": "status",
+        "reported_state": "tyre warning visible at 115 deg C"
+      }
+    },
+    {
+      "id": "S08-X10",
+      "kind": "valid_telemetry",
+      "event_id": "s08-rule-10",
+      "payload": {
+        "event_id": "s08-rule-10",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:10:00Z",
+        "cars": [
+          {
+            "device_id": "CAR-01",
+            "speed_kmh": 99
+          },
+          {
+            "device_id": "CAR-02",
+            "speed_kmh": 100
+          }
+        ],
+        "throttle_pct": 70,
+        "brake_bar": 0,
+        "battery_pct": 30
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "CAR-01 at 99 km/h denied; CAR-02 at 100 km/h eligible in one model and view",
+        "processed_unit": "status",
+        "reported_state": "CAR-01 at 99 km/h denied; CAR-02 at 100 km/h eligible in one model and view"
+      }
+    },
+    {
+      "id": "S08-X11",
+      "kind": "valid_telemetry",
+      "event_id": "s08-rule-11",
+      "payload": {
+        "event_id": "s08-rule-11",
+        "run_id": "synthetic-run-01",
+        "device_id": "CAR-01",
+        "timestamp": "2026-11-25T12:11:00Z",
+        "car_id": "CAR-01",
+        "link_state": "stale",
+        "last_command": "off"
+      },
+      "expected": {
+        "status": "accepted",
+        "raw_present": true,
+        "sql_present": true,
+        "processed_value": "CAR-01 stale alert; new command denied and last timestamp retained",
+        "processed_unit": "status",
+        "reported_state": "CAR-01 stale alert; new command denied and last timestamp retained"
+      }
+    }
+  ],
+  "failure_cases": [
+    {
+      "id": "F-01",
+      "requirement_ids": [
+        "S08-R23"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Publish same event ID twice",
+      "expected": "Exactly one raw and one SQL record; duplicate recorded without duplicate effect.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S08-X23"
+      ]
+    },
+    {
+      "id": "F-02",
+      "requirement_ids": [
+        "S08-R24"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Inject one documented SQL write failure for the fixed failed event ID; retain raw acceptance and record the write error.",
+      "expected": "Failed event remains in raw and has no SQL row immediately. Restore writes; inspect that same failed ID and classify it as missed unless the documented explicit retry/replay is invoked. Publish a fresh post-restore event ID; it has one raw row and one SQL row. No automatic replay is assumed.",
+      "evidence": "Record independent MQTT observation, raw and SQL queries for both failed and fresh IDs, injected write error, restore action and any explicit replay command.",
+      "reset": "Clear only the scoped synthetic run, restore database writes, verify both IDs absent, then run failed-write and fresh-event sequence again.",
+      "fixture_ids": [
+        "S08-X24"
+      ]
+    },
+    {
+      "id": "F-03",
+      "requirement_ids": [
+        "S08-R25"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Publish invalid numeric field",
+      "expected": "Rejected with reason; neither raw nor SQL row created.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S08-X25"
+      ]
+    },
+    {
+      "id": "F-04",
+      "requirement_ids": [
+        "S08-R26"
+      ],
+      "start_state": "Reset run and verify event ID absent from raw and SQL.",
+      "trigger": "Stop SQL read or inject read failure",
+      "expected": "API returns safe HTTP 503 without internal details; after restart, same event is readable.",
+      "evidence": "Capture independent MQTT observation, raw/SQL event-ID queries, service status, safe API response and post-recovery query.",
+      "reset": "Restore service/write path, clear only this synthetic run, restart from documented seed and rerun the same fixture.",
+      "fixture_ids": [
+        "S08-X26"
+      ]
+    }
+  ],
+  "mqtt": {
+    "broker_host": "test.mosquitto.org",
+    "broker_port": 1883,
+    "namespace_pattern": "128-354/s08/{run_id}",
+    "telemetry_topic_pattern": "128-354/s08/{run_id}/telemetry/{device_id}",
+    "command_topic_pattern": "128-354/s08/{run_id}/command/{device_id}",
+    "state_topic_pattern": "128-354/s08/{run_id}/state/{device_id}",
+    "client_id_pattern": "s08-{run_id}-{role}",
+    "qos": 1,
+    "encoding": "JSON UTF-8",
+    "event_id_field": "event_id",
+    "observer_step": "Use a separate MQTT client subscribed to scoped telemetry, command and state topics; record event ID, topic, timestamp and payload."
+  },
+  "interfaces": {
+    "simulator_injection": "Document a CLI command or local HTTP POST accepting case ID plus JSON fixture; preserve event_id and device_id.",
+    "raw_inspection": "Document a read-only query by event_id returning accepted payload and timestamp or no row.",
+    "sql_inspection": "Document a read-only Docker SQL query by source event_id returning typed value, unit, status and timestamp.",
+    "dashboard_page": "Document browser page path and test a smartphone viewport at 390 px width.",
+    "dashboard_data": "Document JSON endpoint or browser data mapping by source event_id; compare with SQL.",
+    "command_transport": "Document authorised network MQTT command topic/payload with device_id, run_id and command.",
+    "state_transport": "Document MQTT reported state topic/payload with source command event_id and simulated effect.",
+    "reset": "Document CLI or local endpoint to reset only scoped synthetic run; restore services and seed."
+  },
+  "workstreams": [
+    {
+      "id": "W1",
+      "name": "Device and gateway",
+      "deliverable": "Reusable synthetic simulator and device/actuator feedback",
+      "integration_boundary": "Publish typed telemetry and accept scoped commands",
+      "verification_case_ids": [
+        "S08-C01",
+        "S08-C23"
+      ],
+      "primary_failure_id": "F-01",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W2",
+      "name": "Ingestion and raw storage",
+      "deliverable": "External MQTT subscriber, validation and raw event store",
+      "integration_boundary": "Broker event ID into accepted raw row",
+      "verification_case_ids": [
+        "S08-C02",
+        "S08-C24"
+      ],
+      "primary_failure_id": "F-02",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W3",
+      "name": "Processing and SQL",
+      "deliverable": "Deterministic rules and Docker-managed SQL result",
+      "integration_boundary": "Raw event ID into typed SQL row",
+      "verification_case_ids": [
+        "S08-C03",
+        "S08-C25"
+      ],
+      "primary_failure_id": "F-03",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W4",
+      "name": "Dashboard and control",
+      "deliverable": "Phone-responsive Python dashboard, permissions and command/status",
+      "integration_boundary": "SQL result to browser and network command to reported effect",
+      "verification_case_ids": [
+        "S08-C04",
+        "S08-C26"
+      ],
+      "primary_failure_id": "F-04",
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W5",
+      "name": "Failure and recovery",
+      "deliverable": "Reproducible four-failure runbook and evidence",
+      "integration_boundary": "Orchestrate service boundaries and reset",
+      "verification_case_ids": [
+        "S08-C05",
+        "S08-C30"
+      ],
+      "primary_failure_id": null,
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    },
+    {
+      "id": "W6",
+      "name": "Reproducibility and cost",
+      "deliverable": "Clean-start docs, safe data and AI evidence, cost JSON",
+      "integration_boundary": "Two clean runs, comparison and ZIP",
+      "verification_case_ids": [
+        "S08-C06",
+        "S08-C30"
+      ],
+      "primary_failure_id": null,
+      "attribution": "Record issue/PR/commit, review and rerun evidence attributable to this member; explain own code in viva."
+    }
+  ],
+  "cost_comparison": {
+    "requirement_id": "S08-R30",
+    "feature": "engineer seconds to identify an overtake-ineligible car",
+    "user": "Authorised race team engineer",
+    "baseline_condition": "Fixed task: CAR-01 has speed 99 km/h and CAR-02 has speed 100 km/h; both throttle 70%, brake 0 bar and charge 30%. Manual lookup with same presentation, operator and stopwatch method. Observe elapsed seconds in a student run.",
+    "prototype_condition": "Same fixed task: CAR-01 has speed 99 km/h and CAR-02 has speed 100 km/h; both throttle 70%, brake 0 bar and charge 30%. Implemented prototype lookup with same presentation, operator and stopwatch method. Observe elapsed seconds in a student run.",
+    "metric": "engineer seconds to identify an overtake-ineligible car",
+    "unit": "s",
+    "expected_direction": "lower if demonstrated; report measured direction even if not lower",
+    "evidence_case_id": "S08-C30",
+    "candidate_costs": [
+      {
+        "name": "Local development effort",
+        "amount": null,
+        "unit": "hours",
+        "basis": "Record actual group time before costing; no value supplied in source.",
+        "input_type": "measured"
+      },
+      {
+        "name": "Optional hosting or hardware",
+        "amount": null,
+        "unit": "currency/year",
+        "basis": "Use a cited supplier quote only if deployed; free local prototype needs no paid account.",
+        "input_type": "estimated"
+      }
+    ],
+    "missing_input_rule": "Record observed baseline and prototype seconds only after both runs; until then keep elapsed, difference, annual net and payback null. Never infer annual savings from one task."
+  }
+}
