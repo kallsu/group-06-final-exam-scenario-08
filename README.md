@@ -79,3 +79,66 @@ Document the prototype injection, raw and processed lookups, 390 px browser view
 - [GitHub Actions guide](GITHUB-ACTIONS.md), [PR workflow](.github/workflows/check-project.yml) and [merge workflow](.github/workflows/build-submission.yml)
 - [Device dependencies](requirements.txt), [API dependencies](backend-api/requirements.txt), [ingestion dependencies](ingestion/requirements.txt), [CI dependencies](requirements-ci.txt) and [baseline tests](tests/)
 - [Student validation](tools/validate.py) and [build, runtime and ZIP command](tools/project.py). The merge generates `evidence/run.yml`, `evidence/runtime.yml` and `evidence/tests.yml`.
+
+## Member 1 car simulator
+
+Run these commands from the repository root with the project's Python environment active.
+
+```bash
+python -m pip install -r requirements.txt
+docker compose up -d public-broker
+```
+
+In a second terminal, start the independent MQTT observer. Leave it open.
+
+```bash
+docker compose exec -T public-broker mosquitto_sub \
+  -h localhost -p 1883 -q 1 -v \
+  -i s08-synthetic-run-01-observer \
+  -t '128-354/s08/synthetic-run-01/#'
+```
+
+In another terminal, start the simulator. It publishes six initial readings per car and then waits for commands. The connection and initial publish checks each use a five-second timeout.
+
+```bash
+python car_simulator.py --listen --fixture S08-X04
+```
+
+Press Control+C and rerun the simulator to reset both cars and their in-memory command history. Use `--fixture S08-X04` for the 108°C engine reading or `--fixture S08-X05` for the 115°C tyre reading. The selected reading keeps its fixture event ID.
+
+### MQTT message examples
+
+Messages use UTF-8 JSON with QoS 1. The topic prefix is `128-354/s08/synthetic-run-01`. Each car uses its own client ID. These payloads show the cooling example.
+
+| Topic suffix | Example payload |
+| --- | --- |
+| `telemetry/CAR-01` | `{"run_id":"synthetic-run-01","event_id":"s08-event-04","device_id":"CAR-01","timestamp":"2026-12-10T10:28:04Z","sensor_field":"engine_temperature","sensor_type":"engine temperature deg C","value":108,"unit":"deg C"}` |
+| `command/CAR-01` | `{"run_id":"synthetic-run-01","event_id":"example-command-id","device_id":"CAR-01","command":"increase cooling"}` |
+| `state/CAR-01` | `{"run_id":"synthetic-run-01","event_id":"example-state-id","device_id":"CAR-01","timestamp":"2026-12-10T10:28:05Z","command_id":"example-command-id","command":"increase cooling","status":"applied","cooling":"high","engine_before_deg_c":108,"engine_after_deg_c":105}` |
+
+### Send a local test command
+
+Run this in a free terminal while the simulator and observer are running.
+
+```bash
+send_car01() {
+  docker compose exec -T public-broker mosquitto_pub \
+    -h localhost -p 1883 -q 1 \
+    -t '128-354/s08/synthetic-run-01/command/CAR-01' \
+    -m "{\"event_id\":\"$1\",\"run_id\":\"synthetic-run-01\",\"device_id\":\"CAR-01\",\"command\":\"$2\"}"
+}
+
+cooling_id=$(uuidgen)
+send_car01 "$cooling_id" 'increase cooling'
+send_car01 "$cooling_id" 'increase cooling'
+```
+
+Use `send_car01 "$(uuidgen)" 'enable overtake'` for an overtake check. For the tyre check, restart the simulator with `--fixture S08-X05` and run `send_car01 "$(uuidgen)" 'show warning'`.
+
+### Observed local results
+
+- The MQTT observer received readings from both cars. CAR-01 started at 108°C and CAR-02 at 90°C.
+- The addressed cooling command produced a CAR-01 state reply with the matching command ID and a new reading of 105°C. Only CAR-01 replied.
+- Repeating that command with the same event ID produced `CAR-01: ignored duplicate` in the simulator.
+- The overtake command reported `enabled`, a 0.5 m/s² boost, and a battery drop from 30% to 28% for the first simulated tick.
+- Fixture `S08-X05` published 115°C and CAR-01 reported `tyre_warning: true` with the matching command ID.
