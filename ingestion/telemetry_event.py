@@ -1,3 +1,4 @@
+
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -18,3 +19,18 @@ class TelemetryEvent:
     unit: str | None
     raw_event: dict[str, Any]
     received_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CarTelemetryEvent:
+    """A validated car telemetry reading."""
+
+    event_id: str
+    run_id: str
+    car_id: str
+    observed_at: datetime
+    sensor_field: str
+    numeric_value: Decimal
+    unit: str
+    mqtt_topic: str
+    raw_message: str

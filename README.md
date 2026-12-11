@@ -142,3 +142,193 @@ Use `send_car01 "$(uuidgen)" 'enable overtake'` for an overtake check. For the t
 - Repeating that command with the same event ID produced `CAR-01: ignored duplicate` in the simulator.
 - The overtake command reported `enabled`, a 0.5 m/s² boost, and a battery drop from 30% to 28% for the first simulated tick.
 - Fixture `S08-X05` published 115°C and CAR-01 reported `tyre_warning: true` with the matching command ID.
+
+
+## Member 2 - Telemetry ingestion and database storage
+
+### Responsibilities
+
+Member 2 implements MQTT telemetry ingestion, validation,
+raw message storage, processed SQL storage, duplicate
+handling and database lookup functions for CAR-01 and CAR-02.
+
+This implementation supports US-01 and US-06, including
+F-01, F-02 and F-03.
+
+### MQTT configuration
+
+- Local broker: public-broker:1883
+- External broker: test.mosquitto.org:1883
+- Topic: 128-354/s08/{run_id}/telemetry/{device_id}
+- QoS: 1
+- Encoding: UTF-8 JSON
+- Local run ID: synthetic-run-01
+- External run ID: configured through PUBLIC_MQTT_RUN_ID
+
+### Supported sensor readings
+
+| Sensor field | Unit |
+| --- | --- |
+| speed | km/h |
+| throttle | % |
+| brake_pressure | bar |
+| engine_temperature | deg C |
+| tyre_temperature | deg C |
+| battery_charge | % |
+
+The validator checks event IDs, run IDs, car IDs,
+timestamps, required fields, numeric values and units.
+Invalid messages are rejected before raw or processed
+storage.
+
+### Database schema
+
+Two tables are used within the same PostgreSQL database:
+
+- car_raw_events: stores accepted original MQTT messages,
+  event IDs, run IDs, car IDs, topics and timestamps.
+- car_telemetry_events: stores validated numeric readings,
+  sensor fields, units and source event IDs.
+
+Event IDs are stored as text to support both simulator
+UUIDs and official scenario fixture IDs.
+
+Raw and processed writes use separate transactions.
+If a processed write fails, the committed raw message
+remains available.
+
+Duplicate event IDs do not create additional records.
+
+### Database migration
+
+Fresh database volumes initialise the car tables through
+Docker Compose.
+
+For an existing database volume, run the following
+PowerShell command:
+
+```powershell
+Get-Content database/car_telemetry.sql -Raw | docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U telemetry -d telemetry
+```
+
+The migration was tested and preserved all 15 existing
+raw records and 14 processed records.
+
+### Storage interfaces for Member 3
+
+The Database class in ingestion/database.py provides:
+
+- get_raw_event(event_id)
+- get_processed_event(event_id)
+- get_latest_readings(run_id, car_id)
+- get_reading_history(run_id, car_id, sensor_field, limit=100)
+
+Latest readings return the newest processed reading
+for each available sensor. History returns readings
+from newest to oldest.
+
+### Read-only database queries
+
+Inspect an accepted raw event:
+
+```sql
+SELECT event_id, run_id, car_id, observed_at, raw_message
+FROM car_raw_events
+WHERE event_id = 's08-trace-01';
+```
+
+Inspect the processed reading:
+
+```sql
+SELECT event_id, car_id, sensor_field,
+       numeric_value, unit, observed_at
+FROM car_telemetry_events
+WHERE event_id = 's08-trace-01';
+```
+
+Inspect event processing stages:
+
+```sql
+SELECT event_id, stage, outcome, error_message
+FROM ingestion_trace_events
+WHERE event_id = 's08-trace-01'
+ORDER BY occurred_at;
+```
+
+### Local verification commands
+
+Start ingestion:
+
+```powershell
+docker compose up --build -d ingestion
+```
+
+Load the official fixture:
+
+```powershell
+$cases = Get-Content fixtures/scenario-cases.yml -Raw | ConvertFrom-Json
+$fixture = $cases.fixtures | Where-Object { $_.id -eq "S08-X20" }
+```
+
+Publish the fixture:
+
+```powershell
+$fixture.payload | ConvertTo-Json -Compress | docker compose exec -T public-broker mosquitto_pub -h localhost -p 1883 -q 1 -t "128-354/s08/synthetic-run-01/telemetry/CAR-01" -s
+```
+
+Inspect stored records:
+
+```powershell
+docker compose exec postgres psql -U telemetry -d telemetry -c "SELECT event_id, car_id, sensor_field, numeric_value, unit FROM car_telemetry_events;"
+```
+
+Inspect ingestion logs:
+
+```powershell
+docker compose logs --tail=50 ingestion
+```
+
+### Observed local test results
+
+| Case | Event ID | Raw | Processed | Result |
+| --- | --- | --- | --- | --- |
+| S08-X20 | s08-trace-01 | 1 | 1 | Passed |
+| F-01 | s08-failure-01 | 1 | 1 | Passed |
+| F-02 | s08-failure-02 | 1 | 0 | Passed |
+| F-02 recovery | s08-failure-02-fresh | 1 | 1 | Passed |
+| F-03 | s08-failure-03 | 0 | 0 | Passed |
+| S08-X21 | s08-bad-01 | 0 | 0 | Passed |
+
+F-01 was tested by publishing S08-X23 twice.
+The duplicate outcome was recorded in the ingestion trace.
+
+F-02 was tested using S08-X24 and a temporary SQL
+constraint that rejected the processed event.
+The raw message remained available. After removing
+the constraint, the official fresh event was stored
+successfully.
+
+F-03 and S08-X21 were rejected with the reason
+"Sensor value must be numeric".
+
+### Recovery and integration limitations
+
+Automatic replay is not implemented. The failed
+processed event remains missed, while its accepted
+raw message remains available for inspection.
+
+External MQTT configuration is supported. TCP
+connectivity to test.mosquitto.org:1883 was confirmed,
+but MQTT connection attempts failed before receiving
+a broker acknowledgement. External message delivery
+has not been verified.
+
+Independent observer evidence and scoped reset
+verification remain pending.
+
+The existing backend trace API expects UUID event IDs.
+Member 3 needs to account for text event IDs during
+backend integration.
+
+Full browser, rule processing and command integration
+are outside the local ingestion tests reported here.

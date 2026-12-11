@@ -1,0 +1,28 @@
+
+{
+  "student_id": "6804860003",
+  "entries": [
+    {
+      "id": "AI-01",
+      "date_utc": "2026-12-11T10:30:00Z",
+      "task_ref": "Issue #3, US-01, US-06",
+      "tool": "ChatGPT",
+      "purpose": "Testing guidance and documentation",
+      "prompt_excerpt": "help me check and test the ingestion and database functionality.",
+      "response_excerpt": "Verify raw and processed records using SQL queries and check MQTT ingestion logs. (Summary)",
+      "decision": "adapted",
+      "reason": "The guidance helped me verify the ingestion and database requirements.",
+      "output_used": "ChatGPT was used to assist with testing guidance and documentation.",
+      "verification_method": "Executed MQTT publishing commands, SQL queries and Docker log checks.",
+      "verification_result": "Both cars stored six readings each. Duplicate events produced one raw and one processed record. Invalid numeric input produced no records. A failed processed write preserved the raw message. A fresh event was stored after restoring database writes. Event lookup, latest readings and history queries were verified.",
+      "evidence_refs": [
+        "database/car_telemetry.sql",
+        "ingestion/database.py",
+        "ingestion/car_transformer.py",
+        "ingestion/subscriber.py",
+        "ingestion/worker.py"
+      ],
+      "limitations": "Automatic replay is not implemented. The ingestion service does not handle duplicate events or invalid numeric input. The backend API does not support event replay or deletion.",
+    }
+  ]
+}
