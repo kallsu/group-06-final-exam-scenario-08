@@ -94,12 +94,13 @@ def connect_car(car, stack):
             was_enabled = car.overtake_enabled
             before = car.battery_pct
             applied = car.enable_overtake()
+            acceleration_boost = 0.5 if applied else 0.0
             if applied and not was_enabled:
-                car.advance_overtake()
+                acceleration_boost = car.advance_overtake()
                 changed_sensor = BATTERY_CHARGE
             state.update(
                 overtake="enabled" if car.overtake_enabled else "disabled",
-                acceleration_boost_mps2=0.5 if car.overtake_enabled else 0.0,
+                acceleration_boost_mps2=acceleration_boost,
                 battery_before_pct=before,
                 battery_after_pct=car.battery_pct,
             )

@@ -43,6 +43,8 @@ class Car:
             return 0.0
 
         self.battery_pct -= 2
+        if not self.overtake_eligible():
+            self.overtake_enabled = False
         return 0.5
 
     def show_tyre_warning(self) -> bool:
