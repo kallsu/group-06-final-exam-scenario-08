@@ -19,6 +19,48 @@ class TelemetryRepository:
         with self._connection() as conn:
             conn.execute("SELECT 1")
 
+    def latest_car_engine_temperature(self, run_id, car_id):
+        """Read the newest stored engine reading within one car and run."""
+        with self._connection() as conn:
+            return conn.execute("""
+                SELECT event_id, run_id, car_id, numeric_value AS engine_temperature,
+                       unit, observed_at, received_at
+                FROM car_telemetry_events
+                WHERE run_id = %s AND car_id = %s
+                  AND sensor_field = 'engine_temperature'
+                ORDER BY observed_at DESC, received_at DESC, event_id DESC
+                LIMIT 1
+                """, (run_id, car_id)).fetchone()
+
+    def latest_car_readings(self, run_id, car_id):
+        """Select each sensor's latest saved reading, scoped to one run and car."""
+        with self._connection() as conn:
+            return conn.execute("""
+                SELECT DISTINCT ON (sensor_field)
+                       sensor_field, event_id, numeric_value AS value,
+                       unit, observed_at, received_at
+                FROM car_telemetry_events
+                WHERE run_id = %s AND car_id = %s
+                ORDER BY sensor_field, observed_at DESC, received_at DESC, event_id DESC
+                """, (run_id, car_id)).fetchall()
+
+    def car_history(self, run_id, car_id, sensor_field, start, end, limit, offset):
+        """Read one ordered history page and count from the same SQL snapshot."""
+        where = " WHERE run_id = %s AND car_id = %s AND observed_at >= %s AND observed_at < %s"
+        values = [run_id, car_id, start, end]
+        if sensor_field is not None:
+            where += " AND sensor_field = %s"
+            values.append(sensor_field)
+        with self._connection() as conn:
+            conn.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            total = conn.execute("SELECT count(*) AS n FROM car_telemetry_events" + where, values).fetchone()["n"]
+            rows = conn.execute("""SELECT event_id, run_id, car_id, sensor_field,
+                                          numeric_value AS value, unit, observed_at, received_at
+                                   FROM car_telemetry_events""" + where +
+                                " ORDER BY observed_at ASC, event_id ASC LIMIT %s OFFSET %s",
+                                [*values, limit, offset]).fetchall()
+        return rows, total
+
     def _where(self, filters, time_column):
         # Column names come from a fixed server-side allowlist, never from SQL input.
         clauses, values = [], []

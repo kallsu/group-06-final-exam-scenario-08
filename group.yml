@@ -29,6 +29,8 @@
       "sensors",
       "tools",
       "mqtt_connection.py",
+      "car_model.py",
+      "car_simulator.py",
       "registration_client.py"
     ],
     "tests": [

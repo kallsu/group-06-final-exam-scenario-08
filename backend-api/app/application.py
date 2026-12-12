@@ -15,6 +15,9 @@ from app.routes.registration_routes import RegistrationRoutes
 from app.services.registration_service import RegistrationService
 from app.data.actuator_mqtt import ActuatorMqtt
 from app.services.actuator_service import ActuatorService
+from app.data.car_mqtt import CarMqtt
+from app.services.car_command_service import CarCommandService
+from app.routes.car_command_routes import CarCommandRoutes
 from app.routes.actuator_routes import ActuatorRoutes
 from app.data.personal_access_repository import PersonalAccessRepository
 from app.services.personal_access_service import PersonalAccessService
@@ -25,7 +28,7 @@ class Application:
     """Compose the API and translate errors into safe HTTP responses."""
     def __init__(self, repository=None, registration_repository=None, registration_service=None,
                  actuator_transport=None, actuator_service=None,
-                 personal_repository=None, personal_service=None):
+                 personal_repository=None, personal_service=None, car_command_service=None):
         logging.basicConfig(level=logging.INFO)
         self.service = TelemetryService(repository if repository is not None else TelemetryRepository())
         self.routes = TelemetryRoutes(self.service)
@@ -36,6 +39,8 @@ class Application:
         self.actuator_service = actuator_service or ActuatorService(self.registration_service,
             actuator_transport if actuator_transport is not None else ActuatorMqtt())
         self._start_mqtt = repository is None or actuator_transport is not None or actuator_service is not None
+        self.car_command_service = car_command_service or CarCommandService(self.service, CarMqtt())
+        self._start_car_mqtt = repository is None or car_command_service is not None
         self.personal_service = personal_service or PersonalAccessService(
             personal_repository if personal_repository is not None else PersonalAccessRepository())
         self._upgrade_personal_schema = repository is None or personal_repository is not None or personal_service is not None
@@ -43,6 +48,7 @@ class Application:
         self.app.include_router(self.routes.router)
         self.app.include_router(RegistrationRoutes(self.registration_service).router)
         self.app.include_router(ActuatorRoutes(self.actuator_service).router)
+        self.app.include_router(CarCommandRoutes(self.car_command_service).router)
         self.app.include_router(PersonalAccessRoutes(self.personal_service).router)
         self.app.add_middleware(ProtectedAccessBoundary, service=self.personal_service)
         self.app.openapi = self.openapi
@@ -68,13 +74,22 @@ class Application:
         if self._start_mqtt:
             self.actuator_service.start()
         try:
+            if self._start_car_mqtt:
+                self.car_command_service.start()
             yield
         finally:
+            if self._start_car_mqtt:
+                self.car_command_service.stop()
             if self._start_mqtt:
                 self.actuator_service.stop()
 
     async def registration_error(self, request, exc):
-        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}})
+        headers = {}
+        if request.url.path.startswith("/api/v1/cars/") and "/commands" in request.url.path:
+            headers["Cache-Control"] = "no-store"
+            if exc.status == 401:
+                headers["WWW-Authenticate"] = "Bearer"
+        return JSONResponse(status_code=exc.status, content={"error": {"code": exc.code, "message": exc.message}}, headers=headers)
 
     def openapi(self):
         """Document the same 400 error envelope returned by validation handlers."""

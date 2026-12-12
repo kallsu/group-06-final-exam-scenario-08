@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from configurations.car_rules import evaluate_overtake, requires_engine_cooling, requires_tyre_warning
 
 
 @dataclass
@@ -13,7 +14,7 @@ class Car:
     cooling: str = "normal"
 
     def increase_cooling(self) -> bool:
-        if self.engine_temperature_deg_c <= 105:
+        if not requires_engine_cooling(self.engine_temperature_deg_c):
             return False
 
         self.cooling = "high"
@@ -24,12 +25,8 @@ class Car:
     tyre_warning: bool = False
 
     def overtake_eligible(self) -> bool:
-        return (
-            100 <= self.speed_kmh <= 300
-            and self.throttle_pct >= 70
-            and self.brake_bar < 5
-            and self.battery_pct >= 20
-        )
+        return evaluate_overtake(dict(speed=self.speed_kmh, throttle=self.throttle_pct,
+                                      brake_pressure=self.brake_bar, battery_charge=self.battery_pct))["eligible"]
 
     def enable_overtake(self) -> bool:
         self.overtake_enabled = self.overtake_eligible()
@@ -43,10 +40,8 @@ class Car:
             return 0.0
 
         self.battery_pct -= 2
-        if not self.overtake_eligible():
-            self.overtake_enabled = False
         return 0.5
 
     def show_tyre_warning(self) -> bool:
-        self.tyre_warning = not 80 <= self.tyre_temperature_deg_c <= 110
+        self.tyre_warning = requires_tyre_warning(self.tyre_temperature_deg_c)
         return self.tyre_warning

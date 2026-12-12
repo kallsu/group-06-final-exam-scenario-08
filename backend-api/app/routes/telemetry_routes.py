@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 from fastapi import APIRouter, Query
+from fastapi.responses import JSONResponse
 from app.models.utc_datetime import UtcDateTime
 
 
@@ -16,6 +17,50 @@ class TelemetryRoutes:
         self.router.add_api_route("/telemetry", self.history, methods=["GET"])
         self.router.add_api_route("/telemetry/latest", self.latest, methods=["GET"])
         self.router.add_api_route("/traces", self.traces, methods=["GET"])
+        self.router.add_api_route("/cars/{car_id}/engine-temperature", self.car_engine_temperature, methods=["GET"])
+        self.router.add_api_route("/cars/{car_id}/readings", self.car_readings, methods=["GET"])
+        self.router.add_api_route("/cars/{car_id}/history", self.car_history, methods=["GET"])
+
+    def car_history(
+        self,
+        car_id: Literal["CAR-01", "CAR-02"],
+        run_id: str = Query(..., min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$"),
+        sensor_field: Literal["speed", "throttle", "brake_pressure", "engine_temperature", "tyre_temperature", "battery_charge"] | None = None,
+        start: datetime | None = None,
+        end: datetime | None = None,
+        limit: int = Query(100, ge=1, le=1000),
+        offset: int = Query(0, ge=0, le=100000),
+    ):
+        """Read saved history, oldest first, optionally filtered by sensor."""
+        return self.service.car_history(run_id, car_id, sensor_field, start, end, limit, offset)
+
+    def car_readings(
+        self,
+        car_id: Literal["CAR-01", "CAR-02"],
+        run_id: str = Query(..., min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$"),
+    ):
+        """Return the latest saved value for each available car sensor."""
+        result = self.service.latest_car_readings(run_id, car_id)
+        if result is None:
+            return JSONResponse(status_code=404, content={"error": {
+                "code": "reading_not_found",
+                "message": "No readings exist for this car and run.",
+            }})
+        return result
+
+    def car_engine_temperature(
+        self,
+        car_id: Literal["CAR-01", "CAR-02"],
+        run_id: str = Query(..., min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$"),
+    ):
+        """Read a saved engine temperature; this does not change the car."""
+        reading = self.service.latest_car_engine_temperature(run_id, car_id)
+        if reading is None:
+            return JSONResponse(status_code=404, content={"error": {
+                "code": "reading_not_found",
+                "message": "No engine-temperature reading exists for this car and run.",
+            }})
+        return reading
 
     def health(self):
         """Check the API and its database."""
