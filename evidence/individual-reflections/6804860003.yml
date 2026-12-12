@@ -1,0 +1,54 @@
+
+{
+  "student_id": "6804860003",
+  "reflections": [
+    {
+      "topic": "Personal contribution",
+      "reflection": "As Member 2, I was responsible for MQTT ingestion, telemetry validation and database storage. I extended the existing project structure to receive six types of sensor readings from CAR-01 and CAR-02. I added separate tables for raw messages and processed readings and provided database queries for Member 3.",
+      "evidence_refs": [
+        "database/car_telemetry.sql",
+        "ingestion/database.py",
+        "ingestion/car_transformer.py",
+        "ingestion/subscriber.py",
+        "ingestion/worker.py"
+      ]
+    },
+    {
+      "topic": "Challenges and problem solving",
+      "reflection": "One challenge was meeting the F-02 requirement, which requires the original message to remain available when a processed database write fails. I used two separate transactions within the same PostgreSQL database. I tested this by deliberately causing a processed write failure and confirmed that the raw message was still stored. I also fixed Python indentation errors before rebuilding the Docker container.",
+      "evidence_refs": [
+        "ingestion/database.py",
+        "ingestion/subscriber.py",
+        "ingestion/worker.py"
+      ]
+    },
+    {
+      "topic": "Testing and verification",
+      "reflection": "I tested valid readings from both cars, duplicate events, invalid numeric input and processed database write failures. Both cars stored six readings each. Duplicate events produced only one raw and one processed record. Invalid input was rejected. The failed processed write preserved the raw message, and a fresh event was stored successfully after restoring database writes.",
+      "evidence_refs": [
+        "database/car_telemetry.sql",
+        "ingestion/database.py",
+        "ingestion/car_transformer.py"
+      ]
+    },
+    {
+      "topic": "Learning and limitations",
+      "reflection": "Through this project, I learned how MQTT communication, data validation and database transactions work together. I also learned why checking actual database records is important. The current system does not automatically replay failed processed events, but their accepted raw messages remain available for inspection.",
+      "evidence_refs": [
+        "ingestion/database.py",
+        "ingestion/worker.py"
+      ]
+    },
+    {
+      "topic": "AI verification",
+      "reflection": "ChatGPT assisted with testing guidance and documentation",
+      "evidence_refs": [
+        "evidence/ai-use/6804860003.yml"
+      ]
+    }
+  ],
+  "ai_entry_ids": [
+    "AI-01"
+  ],
+  "integrity_confirmation": true
+}

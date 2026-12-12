@@ -37,3 +37,122 @@ class Database:
             result = conn.execute(f"INSERT INTO telemetry_events ({columns}) VALUES ({placeholders}) ON CONFLICT (event_id) DO NOTHING", values)
             inserted = result.rowcount == 1
         return inserted
+    
+    def insert_car_raw(self, event):
+        """Commit the original accepted MQTT message."""
+        with self.pool.connection() as conn:
+            result = conn.execute(
+                """
+                INSERT INTO car_raw_events (
+                    event_id, run_id, car_id,
+                    observed_at, mqtt_topic, raw_message
+                )
+                VALUES (%s, %s, %s, %s, %s, %s)
+                ON CONFLICT (event_id) DO NOTHING
+                """,
+                (
+                    event.event_id,
+                    event.run_id,
+                    event.car_id,
+                    event.observed_at,
+                    event.mqtt_topic,
+                    event.raw_message,
+                ),
+            )
+            inserted = result.rowcount == 1
+
+        return inserted
+
+    def insert_car_processed(self, event):
+        """Commit the validated numeric reading separately."""
+        with self.pool.connection() as conn:
+            result = conn.execute(
+                """
+                INSERT INTO car_telemetry_events (
+                    event_id, run_id, car_id,
+                    observed_at, sensor_field,
+                    numeric_value, unit
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (event_id) DO NOTHING
+                """,
+                (
+                    event.event_id,
+                    event.run_id,
+                    event.car_id,
+                    event.observed_at,
+                    event.sensor_field,
+                    event.numeric_value,
+                    event.unit,
+                ),
+            )
+            inserted = result.rowcount == 1
+
+        return inserted
+
+    def insert_car(self, event):
+        """Store raw data first, then processed data."""
+        raw_inserted = self.insert_car_raw(event)
+
+        if not raw_inserted:
+            return False
+
+        return self.insert_car_processed(event)
+    
+    def get_raw_event(self, event_id):
+        """Retrieve an original accepted MQTT message."""
+        with self.pool.connection() as conn:
+            result = conn.execute(
+                "SELECT * FROM car_raw_events WHERE event_id = %s",
+                (event_id,),
+            )
+            return result.fetchone()
+
+    def get_processed_event(self, event_id):
+        """Retrieve a processed reading by event ID."""
+        with self.pool.connection() as conn:
+            result = conn.execute(
+                "SELECT * FROM car_telemetry_events WHERE event_id = %s",
+                (event_id,),
+            )
+            return result.fetchone()
+
+    def get_latest_readings(self, run_id, car_id):
+        """Retrieve the latest reading for each sensor."""
+        with self.pool.connection() as conn:
+            result = conn.execute(
+                """
+                SELECT DISTINCT ON (sensor_field)
+                    event_id, run_id, car_id, sensor_field,
+                    numeric_value, unit, observed_at
+                FROM car_telemetry_events
+                WHERE run_id = %s AND car_id = %s
+                ORDER BY sensor_field, observed_at DESC,
+                         received_at DESC, event_id DESC
+                """,
+                (run_id, car_id),
+            )
+            return result.fetchall()
+
+    def get_reading_history(
+        self, run_id, car_id, sensor_field, limit=100
+    ):
+        """Retrieve recent readings for one car sensor."""
+        with self.pool.connection() as conn:
+            result = conn.execute(
+                """
+                SELECT event_id, run_id, car_id, sensor_field,
+                       numeric_value, unit, observed_at
+                FROM car_telemetry_events
+                WHERE run_id = %s
+                  AND car_id = %s
+                  AND sensor_field = %s
+                ORDER BY observed_at DESC,
+                         received_at DESC, event_id DESC
+                LIMIT %s
+                """,
+                (run_id, car_id, sensor_field, limit),
+            )
+            return result.fetchall()
+
+
