@@ -1,16 +1,21 @@
 import argparse
 import json
+import math
+import os
+import re
+import signal
+import time
 from contextlib import ExitStack
 from datetime import datetime, timezone
 from pathlib import Path
-from threading import Event
+from threading import Event, RLock
 from uuid import uuid4
 
 from car_model import Car
 from mqtt_connection import MqttConnection
 
 
-RUN_ID = "synthetic-run-01"
+RUN_ID = os.getenv("PUBLIC_MQTT_RUN_ID", "synthetic-run-01")
 TOPIC_PREFIX = f"128-354/s08/{RUN_ID}"
 
 ENGINE_TEMPERATURE = (
@@ -50,12 +55,15 @@ def publish_reading(client, car, sensor, event_id=None):
     })
 
 
-def connect_car(car, stack):
+def connect_car(car, stack, lock=None, command_state=None):
+    """Use the same per-car lock for commands and periodic simulation ticks."""
+    lock = lock if lock is not None else RLock()
+    command_state = command_state if command_state is not None else {}
     command_topic = f"{TOPIC_PREFIX}/command/{car.device_id}"
     subscribed = Event()
     seen_commands = set()
 
-    def receive_command(client, message):
+    def handle_command(client, message):
         try:
             command = json.loads(message.payload.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
@@ -94,6 +102,7 @@ def connect_car(car, stack):
             was_enabled = car.overtake_enabled
             before = car.battery_pct
             applied = car.enable_overtake()
+            command_state["overtake_command_id"] = command_id if applied else None
             acceleration_boost = 0.5 if applied else 0.0
             if applied and not was_enabled:
                 acceleration_boost = car.advance_overtake()
@@ -107,6 +116,7 @@ def connect_car(car, stack):
         elif action == "deactivate overtake":
             applied = car.overtake_enabled
             car.overtake_enabled = False
+            command_state["overtake_command_id"] = None
             state.update(overtake="disabled", acceleration_boost_mps2=0.0)
         else:
             applied = car.show_tyre_warning()
@@ -120,19 +130,72 @@ def connect_car(car, stack):
         if changed_sensor is not None:
             publish_reading(client, car, changed_sensor)
 
+    def receive_command(client, message):
+        if getattr(message, "retain", False):
+            return
+        # publish() queues messages without waiting for ACKs on Paho's callback thread.
+        with lock:
+            handle_command(client, message)
+
     connection = MqttConnection(
         client_id=f"s08-{RUN_ID}-{car.device_id}",
-        host="127.0.0.1",
-        port=11883,
+        host=os.getenv("CAR_MQTT_HOST", "127.0.0.1"),
+        port=int(os.getenv("CAR_MQTT_PORT", "11883")),
         on_connect=lambda client: client.subscribe(command_topic, qos=1),
         on_message=receive_command,
     )
     connection.client.on_subscribe = lambda *_: subscribed.set()
+    connection.client.max_queued_messages_set(256)
     connection.start()
     stack.callback(connection.stop)
     if not subscribed.wait(timeout=5):
         raise SystemExit(f"{car.device_id}: could not subscribe to the local MQTT broker.")
     return connection.client
+
+
+def publish_tick(client, car, lock, command_state):
+    """Advance one connected car and queue an internally consistent six-reading snapshot."""
+    if not client.is_connected():
+        return []
+    with lock:
+        was_enabled = car.overtake_enabled
+        before = car.battery_pct
+        boost = car.advance_overtake()
+        messages = []
+        if was_enabled:
+            messages.append(publish(client, car, "state", dict(
+                command_id=command_state.get("overtake_command_id"), command="enable overtake",
+                status="tick" if car.overtake_enabled else "auto_disabled",
+                overtake="enabled" if car.overtake_enabled else "disabled",
+                acceleration_boost_mps2=boost, battery_before_pct=before,
+                battery_after_pct=car.battery_pct,
+            )))
+        messages.extend(publish_reading(client, car, sensor) for sensor in SENSORS)
+        return messages
+
+
+def tick_interval(value):
+    try:
+        interval = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError("Interval must be a number.") from None
+    if not math.isfinite(interval) or not 0 < interval <= 10:
+        raise argparse.ArgumentTypeError("Interval must be greater than 0 and at most 10 seconds.")
+    return interval
+
+
+def wait_for_acknowledgements(messages, budget):
+    """Share one bounded ACK budget across both cars, outside their locks."""
+    deadline = time.monotonic() + budget
+    try:
+        for message in messages:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            message.wait_for_publish(timeout=remaining)
+        return all(message.is_published() for message in messages)
+    except (RuntimeError, ValueError, OSError):
+        return False
 
 
 def load_fixture(fixture_id, cars):
@@ -164,7 +227,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--listen", action="store_true")
     parser.add_argument("--fixture", help="Load a single-reading fixture by ID")
+    parser.add_argument("--interval", type=tick_interval, default=5.0,
+                        help="Seconds between telemetry/ticks with --listen (default 5; maximum 10).")
     args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,128}", RUN_ID):
+        parser.error("PUBLIC_MQTT_RUN_ID must be 1–128 letters, digits, underscores or hyphens.")
+    stopped = Event()
+    signal.signal(signal.SIGTERM, lambda *_: stopped.set())
 
     cars = (Car("CAR-01", engine_temperature_deg_c=108), Car("CAR-02"))
     fixture_reading = None
@@ -176,22 +245,39 @@ def main():
         print(f"Loaded fixture {args.fixture}", flush=True)
 
     with ExitStack() as stack:
+        sessions = []
         for car in cars:
-            client = connect_car(car, stack)
-            for sensor in SENSORS:
-                event_id = None
-                if fixture_reading and fixture_reading[:2] == (car.device_id, sensor[1]):
-                    event_id = fixture_reading[2]
-                message = publish_reading(client, car, sensor, event_id)
+            lock, command_state = RLock(), {}
+            client = connect_car(car, stack, lock, command_state)
+            sessions.append((client, car, lock, command_state))
+            messages = []
+            with lock:
+                for sensor in SENSORS:
+                    event_id = None
+                    if fixture_reading and fixture_reading[:2] == (car.device_id, sensor[1]):
+                        event_id = fixture_reading[2]
+                    messages.append(publish_reading(client, car, sensor, event_id))
+            for message in messages:
                 message.wait_for_publish(timeout=5)
                 if not message.is_published():
                     raise SystemExit(f"{car.device_id}: broker did not confirm a reading.")
             print(f"Published six readings from {car.device_id}", flush=True)
 
         if args.listen:
-            print("Waiting for commands. Press Ctrl+C to stop.", flush=True)
+            print(f"Publishing both cars every {args.interval:g}s and listening for commands. Press Ctrl+C to stop.", flush=True)
             try:
-                Event().wait()
+                next_tick = time.monotonic() + args.interval
+                while not stopped.wait(max(0, next_tick - time.monotonic())):
+                    messages = []
+                    for client, car, lock, command_state in sessions:
+                        messages.extend(publish_tick(client, car, lock, command_state))
+                    # Queue both cars before waiting; one broken link cannot delay the other.
+                    if not wait_for_acknowledgements(messages, min(2, args.interval)):
+                        print("Telemetry acknowledgement pending; continuing scheduled ticks.", flush=True)
+                    next_tick += args.interval
+                    if next_tick <= time.monotonic():
+                        # Skip missed slots instead of spending charge in catch-up bursts.
+                        next_tick = time.monotonic() + args.interval
             except KeyboardInterrupt:
                 pass
 
