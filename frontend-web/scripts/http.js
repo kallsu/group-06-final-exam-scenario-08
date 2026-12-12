@@ -1,11 +1,17 @@
 /** Request JSON through the same-origin proxy. */
-export async function get(path, params = {}) {
+export async function request(path, params = {}, options = {}) {
   const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== '' && value != null));
-  const response = await fetch(`/api/v1${path}${query.size ? `?${query}` : ''}`);
+  const response = await fetch(`/api/v1${path}${query.size ? `?${query}` : ''}`, options);
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.error?.message || `Request failed (${response.status}).`);
+  if (!response.ok) {
+    throw Object.assign(new Error(data?.error?.message || `Request failed (${response.status}).`), {
+      status: response.status,
+      code: data?.error?.code,
+    });
+  }
   return data;
 }
+export const get = (path, params) => request(path, params);
 /** Fetch every page in a fixed history window before rendering. */
 export async function history(start, end) {
   const items = [];

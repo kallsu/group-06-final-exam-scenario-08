@@ -1,8 +1,50 @@
+# F1 Insight Hub
+
+Open `http://localhost:18080/` with the team’s local demo stack and two-car
+simulator running. Use the repository README’s Member 3 demo instructions
+and include `frontend` in the Compose startup command. The default run ID
+is `synthetic-run-01`. The control token is optional for reading telemetry.
+For commands, enter your local operator token from your ignored
+`.env.member3` file in the Control token field. Clear it when finished.
+If the frontend files change, rebuild the frontend service in the same
+Compose project.
+
+## Browser verification and handoff
+
+1. Set the browser’s responsive viewport to 390 CSS pixels. Load the run.
+   Confirm both car panels and the shared chart are usable without horizontal
+   scrolling. Expand the history for each car and confirm the units and timestamps.
+2. Start a fresh simulator run in the documented local demo. Before sending
+   cooling, compare the initial CAR-01 engine reading with the readings API.
+   If the simulator supplies 108°C, check that the UI marks cooling as required
+   and shows the same event ID, timestamp and unit. Confirm the matching event
+   using the read-only query already documented in the repository README.
+3. Load the operator token and select **Increase cooling** while cooling is
+   required. Confirm the UI reports the device’s applied effect and command ID.
+   Compare with the command status API. A fast simulator may confirm before
+   the first poll. Try the same command once the reading is at or below 105°C
+   and check that the denial is visible.
+4. Stop only the simulator with Ctrl+C. Wait at least 15 seconds and allow the
+   next dashboard refresh. The values and last timestamps should remain
+   visible, with stale indicators and disabled controls. Restart the simulator
+   and check that freshness and controls recover.
+5. An unused run ID should show no readings for both cars and an empty history.
+   To verify service failure, follow the team’s scoped F-04 SQL read-outage
+   procedure. Check for a service-unavailable message without exception details
+   and then check that the dashboard recovers when reads resume.
+6. In a controlled test where a command can be accepted without a matching
+   device report, verify that the UI shows pending followed by timed out. Save
+   the observed command ID and outcome and distinguish this test from a broker
+   publication failure.
+
+Record actual outcomes and browser evidence for Member 5. Keep screenshots
+outside the YAML evidence directory and keep tokens out of screenshots.
+
 # Lesson 11 browser dashboard
 
 Nginx serves the dashboard on port 80 inside Compose and publishes at <http://localhost:18080/> by default. It proxies `/api/` to the backend, directly available at <http://localhost:18000/>. Start from the student repository root with `docker compose up --build -d`. Host ports can be changed with `LESSON11_WEB_PORT` and `LESSON11_API_PORT`; MQTT defaults to loopback port `11883`.
 
-## Existing dashboard controls
+## Existing dashboard controls at /lesson11.html
 
 The existing **Device registration** section loads supported devices and saved registrations. It starts empty; select a supported sensor or actuator and submit the form. Registration persists in PostgreSQL. Do not use CLI or code to register devices.
 
