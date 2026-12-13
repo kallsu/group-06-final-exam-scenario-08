@@ -1,0 +1,45 @@
+{
+  "requirement_id": "S08-R30",
+  "intended_user": "Race team engineer",
+  "activity": "Identify which of two synthetic cars is eligible to use overtake",
+  "procedure": "Present the same fixed task to the same role using the same stopwatch procedure: CAR-01 speed 99 km/h, CAR-02 speed 100 km/h, both throttle 70%, brake 0 bar and charge 30%. Correct answer: CAR-01 is ineligible and CAR-02 eligible. Time from task presentation to correct answer first using a manual lookup, then using the implemented prototype. Record elapsed seconds and calculate prototype minus baseline.",
+  "evidence_refs": ["fixtures/scenario-cases.yml", "SCENARIO.md"],
+  "baseline": {
+    "value": null,
+    "unit": "s",
+    "source": "Not measured; manual stopwatch observation is required.",
+    "kind": "measured"
+  },
+  "prototype": {
+    "value": null,
+    "unit": "s",
+    "source": "Not measured; prototype stopwatch observation is required.",
+    "kind": "measured"
+  },
+  "one_time_cost": {
+    "value": null,
+    "currency": "THB",
+    "source": "Unknown; development hours and any labour, setup or hardware cost basis have not been supplied."
+  },
+  "annual_operating_cost": {
+    "value": null,
+    "currency": "THB",
+    "source": "Unknown; deployment and recurring operating costs have not been supplied."
+  },
+  "assumptions": [
+    "This is an incomplete draft: no stopwatch timings have been observed and no time saving is claimed.",
+    "The same person or role, identical task, correct answer, start/end points and stopwatch procedure are needed for a comparable result.",
+    "Currency THB is a template placeholder and must be confirmed from actual cost sources before entering monetary amounts."
+  ],
+  "difference": null,
+  "annual_benefit": null,
+  "annual_net_benefit": null,
+  "simple_payback_years": null,
+  "missing_inputs": [
+    "Observed manual elapsed time and evidence of the correct answer",
+    "Observed prototype elapsed time for the same task and evidence of the correct answer",
+    "Actual development hours and a sourced labour cost basis",
+    "Annual task frequency and applicable labour cost per hour",
+    "One-time deployment/setup costs, annual operating costs, currency and sources"
+  ]
+}

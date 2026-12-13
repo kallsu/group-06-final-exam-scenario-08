@@ -1,0 +1,44 @@
+{
+  "architecture": "Two synthetic car instances publish UTF-8 JSON telemetry through MQTT into ingestion. Ingestion validates messages, saves original raw events and typed PostgreSQL readings, and records processing traces. FastAPI supplies latest readings, history, calculated conditions and authorised command handling to a responsive web dashboard. Commands and separate device state reports use scoped MQTT topics and command IDs. The simulator publishes periodic readings and applies simulated effects.",
+  "requirements": [
+    {
+      "id": "US-01",
+      "implementation": "The dashboard requests the latest six readings for CAR-01 and CAR-02, displays values, units, timestamps and source event IDs, and provides a two-car history view. The user reported seeing the dashboard; final 390 px browser evidence and a recorded event-ID comparison remain to be collected.",
+      "evidence_refs": ["frontend-web/index.html", "frontend-web/scripts/race.js", "backend-api/app/routes/telemetry_routes.py", "fixtures/scenario-cases.yml"]
+    },
+    {
+      "id": "US-02",
+      "implementation": "Shared rules require speed 100–300 km/h inclusive, throttle at least 70%, brake below 5 bar and battery at least 20%. The simulator applies a 0.5 m/s² boost and consumes two percentage points per active tick, then re-evaluates eligibility. Automated boundary checks and local command observations are documented in README.md; complete scenario boundary evidence remains to be collected.",
+      "evidence_refs": ["configurations/car_rules.py", "car_model.py", "car_simulator.py", "tests/test_car_commands_api.py", "README.md"]
+    },
+    {
+      "id": "US-03",
+      "implementation": "Shared rules indicate cooling when engine temperature exceeds 105°C and a tyre warning outside 80–110°C. A local synthetic cooling command was observed to report 108°C to 105°C; automated tests cover threshold behavior. Capture final browser and event-trace evidence for the assessed cases.",
+      "evidence_refs": ["configurations/car_rules.py", "car_model.py", "tests/test_car_readings_api.py", "test-results/duplicate-effect-observer.txt"]
+    },
+    {
+      "id": "US-04",
+      "implementation": "The latest-readings response marks data stale when observation or receipt is at least 15 seconds old, and command processing rejects incomplete or stale data. The user reported the dashboard stale and recovery test worked. Capture final browser evidence and preserve the last timestamp in the documented assessment run.",
+      "evidence_refs": ["backend-api/app/services/telemetry_service.py", "backend-api/app/services/car_command_service.py", "tests/test_car_readings_api.py", "frontend-web/README.md"]
+    },
+    {
+      "id": "US-05",
+      "implementation": "The backend checks operator access, run scope, freshness and applicable conditions, sends a command with an ID, and tracks the result until a separate matching device report confirms it or a timeout occurs. Local synthetic cooling and overtake confirmations were observed; external MQTT verification is assigned to a teammate.",
+      "evidence_refs": ["backend-api/app/services/car_command_service.py", "backend-api/app/data/car_mqtt.py", "tests/test_car_commands_api.py", "test-results/duplicate-effect-observer.txt"]
+    },
+    {
+      "id": "US-06",
+      "implementation": "Validation and ingestion trace stages support locating rejected, duplicate and failed writes. Local isolated tests exercised duplicate delivery, processed-write failure with raw preservation, invalid telemetry, and SQL read outage/recovery, including independent MQTT observations and scoped resets. The debugging record distinguishes student-reported observations from Codex-run checks.",
+      "evidence_refs": ["evidence/debugging.yml", "test-results/failure-checks.json", "test-results/failure-checks-readme.md", "tools/reset_run.py"]
+    },
+    {
+      "id": "US-07",
+      "implementation": "The task compares manual and prototype times for identifying overtake eligibility using the fixed two-car fixture. The user declined to perform the timing exercise; no elapsed times or financial benefit were measured. The cost-benefit record is an incomplete draft pending real observations and sourced inputs.",
+      "evidence_refs": ["fixtures/scenario-cases.yml", "evidence/cost-benefit.yml", "SCENARIO.md"]
+    }
+  ],
+  "baseline_differences": "The Lesson 11 starter simulated connected-home sensors and manual fan/air-conditioner control. This project adds a reusable two-car model, six race readings, shared overtake/cooling/tyre rules, car telemetry storage and APIs, scoped command/state MQTT topics, periodic simulation and a responsive two-car dashboard.",
+  "startup_refs": ["README.md", "compose.yaml"],
+  "responsible_data_handling": "Use synthetic car IDs CAR-01 and CAR-02 and an invented Grand Prix run; do not use real driver identities, locations or live race feeds. Keep operator/viewer tokens out of Git, logs, screenshots and public MQTT messages. The public test broker provides no device authentication and must carry synthetic data only.",
+  "limitations": "Draft based on the current branch and observed local testing, not a final submission claim. External MQTT test is assigned to a teammate and not yet observed here; phone-view acceptance, final scenario traces and group evidence require completion. Command history is bounded and in-memory, public MQTT reports are not cryptographically authenticated, and command duplicate suppression does not persist across simulator restarts. The 15-second freshness rule is a local design choice. No task timings or cost figures were supplied. Individual AI-use/reflection records and final CI/ZIP verification remain outstanding."
+}
