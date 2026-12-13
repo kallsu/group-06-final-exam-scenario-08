@@ -6,8 +6,17 @@
       "trigger": "On local broker, publish a synthetic CAR-01 engine-temperature message twice with the same event ID (S08-C23).",
       "observed": "Original event 28d2aea7-d64a-49e4-ad79-e2efcf00a610: user observed one raw and one processed record and a database_duplicate trace.",
       "diagnosis": "Event-ID deduplication prevents the second delivery from creating another raw or processed record.",
-      "rerun_outcome": "Rerun f1ccefef-6e65-4c1c-a166-72b74013cd80: user observed the same payload twice on a separate local MQTT subscriber; raw count 1, processed count 1 and database_duplicate confirmed by SQL. A documented run-scoped reset and a duplicate-effect check remain outstanding.",
-      "evidence_refs": ["fixtures/scenario-cases.yml", "ingestion/database.py", "ingestion/worker.py"]
+      "rerun_outcome": "Rerun f1ccefef-6e65-4c1c-a166-72b74013cd80: user observed the same payload twice on a separate local MQTT subscriber; raw count 1, processed count 1 and database_duplicate confirmed by SQL. Isolated local run: initial 1a746fb5-f92e-45fd-89a9-fa777f5d7bdb and rerun 5a688d5e-f439-483b-82dc-c4a2f50850b8 each observed twice by a separate MQTT subscriber, with raw 1, processed 1 and a duplicate trace. Independent duplicate-effect check used command 6a874165-b746-4ce3-8f0b-83de3b259a39 twice: one applied state report, cooling 108 to 105, and simulator logged the second command as ignored. Command deduplication is in-memory only. Initial and rerun were separated by a dry-run and committed reset scoped to s08failureisolated; final reset also verified both run table counts were zero. These isolated checks were run by Codex after the student's interactive tests.",
+      "evidence_refs": [
+        "fixtures/scenario-cases.yml",
+        "ingestion/database.py",
+        "ingestion/worker.py",
+        "test-results/duplicate-effect-observer.txt",
+        "test-results/failure-checks.json",
+        "test-results/run_failure_checks.py",
+        "test-results/failure-test-override.yml",
+        "test-results/failure-checks-readme.md"
+      ]
     },
     {
       "id": "F-02",
@@ -15,8 +24,15 @@
       "trigger": "With the simulator stopped, temporarily rename the processed telemetry table, publish a valid CAR-01 reading and restore the table in a finally block (S08-C24).",
       "observed": "Original failed event ee22b8e7-2ec7-4530-aac4-b4f7d913fdb0: raw 1, processed 0 and database_write_failed; after restoration, fresh event 7d7279ed-1f91-4203-a715-b4391fea1c38 had raw 1 and processed 1. The failed event was not replayed and remains missing from processed storage.",
       "diagnosis": "The accepted raw write commits independently before the processed write encounters the unavailable table; restoring the table allows subsequent new events to be processed.",
-      "rerun_outcome": "Failed rerun 6fae4e76-9acc-4e9a-b5dd-d30a625121b8: raw 1, processed 0 and database_write_failed (UndefinedTable). Fresh recovery event 5f3605ce-ceed-4b79-b779-9436b539fbda: raw 1, processed 1 and database_inserted. No replay of the failed ID was observed. Independent observer and documented run-scoped reset remain outstanding.",
-      "evidence_refs": ["fixtures/scenario-cases.yml", "ingestion/database.py", "ingestion/worker.py"]
+      "rerun_outcome": "Failed rerun 6fae4e76-9acc-4e9a-b5dd-d30a625121b8: raw 1, processed 0 and database_write_failed (UndefinedTable). Fresh recovery event 5f3605ce-ceed-4b79-b779-9436b539fbda: raw 1, processed 1 and database_inserted. No replay of the failed ID was observed. Isolated local rerun: failed fab3a671-c67e-46ef-85f3-8a7a3c27f9ec raw 1/processed 0 with database_write_failed; after restoring the table, fresh ba53db53-7b2b-4aaa-b2cc-174db753bde7 raw 1/processed 1. The failed ID remained missed; no replay. Separate MQTT observer captured both. Initial and rerun were separated by a dry-run and committed reset scoped to s08failureisolated; final reset also verified both run table counts were zero. These isolated checks were run by Codex after the student's interactive tests.",
+      "evidence_refs": [
+        "fixtures/scenario-cases.yml",
+        "ingestion/database.py",
+        "ingestion/worker.py",
+        "test-results/failure-checks.json",
+        "test-results/run_failure_checks.py",
+        "test-results/failure-test-override.yml"
+      ]
     },
     {
       "id": "F-03",
@@ -24,8 +40,15 @@
       "trigger": "Publish synthetic CAR-01 engine temperature with value not-a-number instead of a numeric value (S08-C25).",
       "observed": "Original event 47811d78-71a9-408c-962b-50717bea5acb: user reported raw count 0, processed count 0 and a rejected trace stating Sensor value must be numeric.",
       "diagnosis": "Car telemetry validation rejects the invalid numeric value before storage.",
-      "rerun_outcome": "Rerun 78832810-e34c-40ff-91a6-2effb842e971: raw 0, processed 0 and message_rejected with Sensor value must be numeric, confirmed by SQL. Independent observer and documented run-scoped reset remain outstanding.",
-      "evidence_refs": ["fixtures/scenario-cases.yml", "ingestion/car_transformer.py", "ingestion/subscriber.py"]
+      "rerun_outcome": "Rerun 78832810-e34c-40ff-91a6-2effb842e971: raw 0, processed 0 and message_rejected with Sensor value must be numeric, confirmed by SQL. Isolated local rerun f43c1fd9-5ecb-4f1f-9dcd-85ccb4f2b0a2: separate MQTT observer captured the invalid message; raw 0, processed 0 and message_rejected with 'Sensor value must be numeric'. Initial and rerun were separated by a dry-run and committed reset scoped to s08failureisolated; final reset also verified both run table counts were zero. These isolated checks were run by Codex after the student's interactive tests.",
+      "evidence_refs": [
+        "fixtures/scenario-cases.yml",
+        "ingestion/car_transformer.py",
+        "ingestion/subscriber.py",
+        "test-results/failure-checks.json",
+        "test-results/run_failure_checks.py",
+        "test-results/failure-test-override.yml"
+      ]
     },
     {
       "id": "F-04",
@@ -33,8 +56,15 @@
       "trigger": "Stop PostgreSQL to interrupt API reads, request the car reading/history API, then restart PostgreSQL (S08-C26).",
       "observed": "User reported HTTP 503 during the outage and dashboard recovery after PostgreSQL restarted.",
       "diagnosis": "The API reports a database outage as service unavailable; once PostgreSQL is restored, previously stored data becomes readable again.",
-      "rerun_outcome": "User reported the same processed event 7d7279ed-1f91-4203-a715-b4391fea1c38, value 108 deg C, was returned by the history API before and after a second outage, with HTTP 503 during the outage. Safe response body, independent observer and documented run-scoped reset still require captured verification.",
-      "evidence_refs": ["fixtures/scenario-cases.yml", "backend-api/app/application.py", "backend-api/app/data/telemetry_repository.py"]
+      "rerun_outcome": "User reported the same processed event 7d7279ed-1f91-4203-a715-b4391fea1c38, value 108 deg C, was returned by the history API before and after a second outage, with HTTP 503 during the outage. Isolated local rerun dd211d2f-eeda-400b-bcb8-3891a72e6eef: separate MQTT observer captured the accepted message; API returned safe HTTP 503 with generic service_unavailable body during the PostgreSQL outage; after restart the same event was readable, raw 1 and processed 1. Initial and rerun were separated by a dry-run and committed reset scoped to s08failureisolated; final reset also verified both run table counts were zero. These isolated checks were run by Codex after the student's interactive tests.",
+      "evidence_refs": [
+        "fixtures/scenario-cases.yml",
+        "backend-api/app/application.py",
+        "backend-api/app/data/telemetry_repository.py",
+        "test-results/failure-checks.json",
+        "test-results/run_failure_checks.py",
+        "test-results/failure-test-override.yml"
+      ]
     }
   ]
 }

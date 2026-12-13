@@ -1,0 +1,4 @@
+128-354/s08/s08failureisolated/command/CAR-01 {"command":"increase cooling","run_id":"s08failureisolated","event_id":"6a874165-b746-4ce3-8f0b-83de3b259a39","device_id":"CAR-01"}
+
+128-354/s08/s08failureisolated/state/CAR-01 {"run_id": "s08failureisolated", "event_id": "d9b617be-e0d1-45da-9c6d-cb4bc7c65995", "device_id": "CAR-01", "timestamp": "2026-12-13T09:47:09.630996+00:00", "command_id": "6a874165-b746-4ce3-8f0b-83de3b259a39", "command": "increase cooling", "cooling": "high", "engine_before_deg_c": 108, "engine_after_deg_c": 105, "status": "applied"}
+128-354/s08/s08failureisolated/command/CAR-01 {"command":"increase cooling","run_id":"s08failureisolated","event_id":"6a874165-b746-4ce3-8f0b-83de3b259a39","device_id":"CAR-01"}

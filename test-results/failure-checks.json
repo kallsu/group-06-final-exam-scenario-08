@@ -1,0 +1,235 @@
+{
+  "cases": [
+    {
+      "case": "F-01",
+      "run_id": "s08failureisolated",
+      "observed_at": "2026-12-13T09:46:01.228536+00:00",
+      "initial": {
+        "id": "1a746fb5-f92e-45fd-89a9-fa777f5d7bdb",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"1a746fb5-f92e-45fd-89a9-fa777f5d7bdb\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:45:54.562851+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}",
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"1a746fb5-f92e-45fd-89a9-fa777f5d7bdb\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:45:54.562851+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}"
+        ],
+        "counts": "1|1",
+        "trace": [
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_inserted:succeeded:",
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_duplicate:duplicate:"
+        ],
+        "limitation": "Tests telemetry deduplication; repeated actuator command effects checked separately."
+      },
+      "scoped_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 1\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 1\nCOMMIT"
+      },
+      "rerun": {
+        "id": "5a688d5e-f439-483b-82dc-c4a2f50850b8",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"5a688d5e-f439-483b-82dc-c4a2f50850b8\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:45:57.958111+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}",
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"5a688d5e-f439-483b-82dc-c4a2f50850b8\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:45:57.958111+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}"
+        ],
+        "counts": "1|1",
+        "trace": [
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_inserted:succeeded:",
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_duplicate:duplicate:"
+        ],
+        "limitation": "Tests telemetry deduplication; repeated actuator command effects checked separately."
+      },
+      "final_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 1\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 1\nCOMMIT"
+      }
+    },
+    {
+      "case": "F-02",
+      "run_id": "s08failureisolated",
+      "observed_at": "2026-12-13T09:46:11.803532+00:00",
+      "initial": {
+        "failed_id": "ca3e28ba-1508-41bf-b402-015bbd808a01",
+        "fresh_id": "117ae577-b9ab-40a1-ada6-dceef9d351e1",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"ca3e28ba-1508-41bf-b402-015bbd808a01\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:01.229936+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}",
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"117ae577-b9ab-40a1-ada6-dceef9d351e1\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:01.229975+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}"
+        ],
+        "failed_counts": "1|0",
+        "fresh_counts": "1|1",
+        "failed_trace": [
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_write_failed:failed:Database write failed (UndefinedTable)"
+        ],
+        "fresh_trace": [
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_inserted:succeeded:"
+        ],
+        "recovery": "failed event remains missed; no replay invoked"
+      },
+      "scoped_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 2\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 2\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 2\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 2\nCOMMIT"
+      },
+      "rerun": {
+        "failed_id": "fab3a671-c67e-46ef-85f3-8a7a3c27f9ec",
+        "fresh_id": "ba53db53-7b2b-4aaa-b2cc-174db753bde7",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"fab3a671-c67e-46ef-85f3-8a7a3c27f9ec\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:06.735164+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}",
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"ba53db53-7b2b-4aaa-b2cc-174db753bde7\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:06.735202+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}"
+        ],
+        "failed_counts": "1|0",
+        "fresh_counts": "1|1",
+        "failed_trace": [
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_write_failed:failed:Database write failed (UndefinedTable)"
+        ],
+        "fresh_trace": [
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_inserted:succeeded:"
+        ],
+        "recovery": "failed event remains missed; no replay invoked"
+      },
+      "final_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 2\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 2\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 2\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 14\nraw rows removed:\nDELETE 2\nCOMMIT"
+      }
+    },
+    {
+      "case": "F-03",
+      "run_id": "s08failureisolated",
+      "observed_at": "2026-12-13T09:46:17.698179+00:00",
+      "initial": {
+        "id": "6dd31527-bd59-40cf-8a28-0275e3d3be06",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"6dd31527-bd59-40cf-8a28-0275e3d3be06\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:11.804626+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": \"not-a-number\", \"unit\": \"deg C\"}"
+        ],
+        "counts": "0|0",
+        "trace": [
+          "mqtt_received:succeeded:",
+          "message_rejected:rejected:Sensor value must be numeric"
+        ]
+      },
+      "scoped_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 0\ntrace rows removed:\nDELETE 2\nraw rows removed:\nDELETE 0\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 0\ntrace rows removed:\nDELETE 2\nraw rows removed:\nDELETE 0\nCOMMIT"
+      },
+      "rerun": {
+        "id": "f43c1fd9-5ecb-4f1f-9dcd-85ccb4f2b0a2",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"f43c1fd9-5ecb-4f1f-9dcd-85ccb4f2b0a2\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:14.769585+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": \"not-a-number\", \"unit\": \"deg C\"}"
+        ],
+        "counts": "0|0",
+        "trace": [
+          "mqtt_received:succeeded:",
+          "message_rejected:rejected:Sensor value must be numeric"
+        ]
+      },
+      "final_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 2\ntelemetry rows removed:\nDELETE 0\ntrace rows removed:\nDELETE 2\nraw rows removed:\nDELETE 0\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 2\ntelemetry rows removed:\nDELETE 0\ntrace rows removed:\nDELETE 2\nraw rows removed:\nDELETE 0\nCOMMIT"
+      }
+    },
+    {
+      "case": "F-04",
+      "run_id": "s08failureisolated",
+      "observed_at": "2026-12-13T09:46:34.293775+00:00",
+      "initial": {
+        "id": "37ca4ec9-244f-4267-a134-6a5b4362cdf7",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"37ca4ec9-244f-4267-a134-6a5b4362cdf7\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:17.699271+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}"
+        ],
+        "counts": "1|1",
+        "trace": [
+          "mqtt_received:succeeded:",
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_inserted:succeeded:"
+        ],
+        "outage_status": 503,
+        "outage_body": {
+          "error": {
+            "code": "service_unavailable",
+            "message": "Telemetry data is temporarily unavailable."
+          }
+        },
+        "recovered_status": 200,
+        "recovered_event_id": "37ca4ec9-244f-4267-a134-6a5b4362cdf7"
+      },
+      "scoped_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 7\nraw rows removed:\nDELETE 1\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 7\nraw rows removed:\nDELETE 1\nCOMMIT"
+      },
+      "rerun": {
+        "id": "dd211d2f-eeda-400b-bcb8-3891a72e6eef",
+        "observer": [
+          "128-354/s08/s08failureisolated/telemetry/CAR-01 {\"event_id\": \"dd211d2f-eeda-400b-bcb8-3891a72e6eef\", \"run_id\": \"s08failureisolated\", \"device_id\": \"CAR-01\", \"timestamp\": \"2026-12-13T09:46:26.750435+00:00\", \"sensor_field\": \"engine_temperature\", \"value\": 108, \"unit\": \"deg C\"}"
+        ],
+        "counts": "1|1",
+        "trace": [
+          "message_validated:succeeded:",
+          "queue_enqueued:succeeded:",
+          "transform_started:started:",
+          "transform_succeeded:succeeded:",
+          "database_write_started:started:",
+          "database_inserted:succeeded:"
+        ],
+        "outage_status": 503,
+        "outage_body": {
+          "error": {
+            "code": "service_unavailable",
+            "message": "Telemetry data is temporarily unavailable."
+          }
+        },
+        "recovered_status": 200,
+        "recovered_event_id": "dd211d2f-eeda-400b-bcb8-3891a72e6eef"
+      },
+      "final_reset": {
+        "dry_run": "DRY RUN (rolled back): run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 6\nraw rows removed:\nDELETE 1\nROLLBACK",
+        "committed": "EXECUTE: run s08failureisolated\nBEGIN\nSELECT 1\ntelemetry rows removed:\nDELETE 1\ntrace rows removed:\nDELETE 6\nraw rows removed:\nDELETE 1\nCOMMIT"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+services:
+  backend:
+    environment:
+      PUBLIC_MQTT_RUN_ID: ${FAILURE_RUN_ID:?Set FAILURE_RUN_ID}
+  ingestion:
+    environment:
+      PUBLIC_MQTT_RUN_ID: ${FAILURE_RUN_ID:?Set FAILURE_RUN_ID}
