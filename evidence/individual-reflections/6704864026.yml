@@ -19,10 +19,10 @@ reflections:
       its Python examples and test commands as I worked through my assignment.
       I ran the simulator in my checkout and checked the actual messages in a
       separate MQTT subscriber. I sent a cooling command to CAR-01, matched
-      the command ID to its reply, and saw the temperature drop from 108°C
-      to 105°C. I sent the same command again and saw the duplicate message
+      the command ID to its reply, and saw the temperature drop from 108Â°C
+      to 105Â°C. I sent the same command again and saw the duplicate message
       in the simulator log. I also loaded S08-X05 and checked that CAR-01
-      reported a tyre warning at 115°C. Codex helped draft this reflection
+      reported a tyre warning at 115Â°C. Codex helped draft this reflection
       and the AI-use record.
     evidence_refs:
       - "car_simulator.py"
@@ -36,7 +36,7 @@ reflections:
       from that tick. With Codex's help I applied the feedback in the model
       and simulator. I ran model checks and then repeated the checks over the
       local broker. I observed 30% go to 28% and 22% go to 20% with overtake
-      still enabled. Starting at 20% gave one 0.5 m/s² boost, dropped the
+      still enabled. Starting at 20% gave one 0.5 m/sÂ² boost, dropped the
       battery to 18%, and disabled overtake. Starting at 19% gave no boost
       and left battery at 19%. I pushed the fix to PR #7 as commit a81111c.
     evidence_refs:
@@ -54,7 +54,7 @@ reflections:
       explain how a command and its separate state reply are matched.
     evidence_refs:
       - "README.md"
-      - ".github/workflows/check-project.yml"
+      - "tools/project.py"
       - "STUDENT-GUIDE.md"
 
 ai_entry_ids:
