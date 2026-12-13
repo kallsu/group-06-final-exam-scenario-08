@@ -24,10 +24,11 @@ class SubmissionContractTests(unittest.TestCase):
         for name in [*group["paths"]["dependencies"], group["paths"]["compose"],
                      group["runtime"]["probe_fixture"], "fixtures/scenario-cases.yml",
                      "mqtt_connection.py", "registration_client.py",
-                     "car_model.py", "car_simulator.py", "group.yml",
+                     "car_model.py", "car_simulator.py",
                      "README.md", "SCENARIO.md", "RUBRIC.md", "STUDENT-GUIDE.md",
                      "AI-EVIDENCE.md", "GITHUB-ACTIONS.md"]:
             shutil.copy(ROOT / name, self.root / name)
+        shutil.copy(self.root / "template/group.example.yml", self.root / "group.yml")
         for stem in ("group-answer", "cost-benefit", "debugging", "run", "runtime", "tests"):
             self.copy_example(stem, f"evidence/{stem}.yml")
         for stem in ("ai-use", "individual-reflections"):
@@ -46,8 +47,6 @@ class SubmissionContractTests(unittest.TestCase):
 
     def test_examples_and_authored_fixture(self):
         self.assertEqual(validate(self.root, examples=True)["scenario_id"], "S08")
-        # This is a synthetic roster fixture even after placement under evidence/.
-        shutil.copy(self.root / "template/group.example.yml", self.root / "group.yml")
         self.assertEqual(validate(self.root, generated=True)["group_id"], "group-demo")
 
     def test_duplicate_yaml_key_rejected(self):
