@@ -1,0 +1,18 @@
+{
+  "requirement_id": "S08-R30",
+  "recorded_date": "2026-12-13",
+  "source": "User-reported times in the project chat; no independent stopwatch capture was provided.",
+  "manual_seconds": 25,
+  "prototype_seconds": 14,
+  "prototype_minus_manual_seconds": -11,
+  "task": "Intended fixture: CAR-01 99 km/h, CAR-02 100 km/h; both throttle 70%, brake 0 bar, charge 30%.",
+  "expected_answer": "CAR-01 is ineligible; CAR-02 is eligible.",
+  "unverified": [
+    "Identity or role of person timed and whether the same person completed both attempts",
+    "Whether the actual answers were correct on both attempts",
+    "Whether the dashboard displayed the exact fixture during the timed attempt",
+    "Whether both attempts used the same stopwatch start and stop procedure",
+    "Whether the timed person knew the answer or had practiced beforehand"
+  ],
+  "note": "The correct answer was discussed in the project chat before the user reported the times. Prior knowledge of the timed person is unknown."
+}

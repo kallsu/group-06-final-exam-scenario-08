@@ -3,17 +3,17 @@
   "intended_user": "Race team engineer",
   "activity": "Identify which of two synthetic cars is eligible to use overtake",
   "procedure": "Present the same fixed task to the same role using the same stopwatch procedure: CAR-01 speed 99 km/h, CAR-02 speed 100 km/h, both throttle 70%, brake 0 bar and charge 30%. Correct answer: CAR-01 is ineligible and CAR-02 eligible. Time from task presentation to correct answer first using a manual lookup, then using the implemented prototype. Record elapsed seconds and calculate prototype minus baseline.",
-  "evidence_refs": ["fixtures/scenario-cases.yml", "SCENARIO.md"],
+  "evidence_refs": ["fixtures/scenario-cases.yml", "SCENARIO.md", "test-results/cost-timing-observation.json"],
   "baseline": {
-    "value": null,
+    "value": 25,
     "unit": "s",
-    "source": "Not measured; manual stopwatch observation is required.",
+    "source": "User reported 25 seconds in the project chat; independent stopwatch capture and participant details were not provided.",
     "kind": "measured"
   },
   "prototype": {
-    "value": null,
+    "value": 14,
     "unit": "s",
-    "source": "Not measured; prototype stopwatch observation is required.",
+    "source": "User reported 14 seconds in the project chat; independent stopwatch capture and participant details were not provided.",
     "kind": "measured"
   },
   "one_time_cost": {
@@ -27,17 +27,18 @@
     "source": "Unknown; deployment and recurring operating costs have not been supplied."
   },
   "assumptions": [
-    "This is an incomplete draft: no stopwatch timings have been observed and no time saving is claimed.",
-    "The same person or role, identical task, correct answer, start/end points and stopwatch procedure are needed for a comparable result.",
+    "The user reported one manual time of 25 s and one prototype time of 14 s; the difference is -11 s. This is a single user-reported comparison, not an independently verified or general time-saving claim.",
+    "Confirm whether the same person or role, identical fixture, correct answers, start/end points and stopwatch procedure were used; participant identity and verification remain unknown.",
+    "The correct answer was discussed in the project chat before the reported measurements; whether the timed participant knew or practiced it is unknown and could affect comparability.",
     "Currency THB is a template placeholder and must be confirmed from actual cost sources before entering monetary amounts."
   ],
-  "difference": null,
+  "difference": -11,
   "annual_benefit": null,
   "annual_net_benefit": null,
   "simple_payback_years": null,
   "missing_inputs": [
-    "Observed manual elapsed time and evidence of the correct answer",
-    "Observed prototype elapsed time for the same task and evidence of the correct answer",
+    "Confirmation of participant or role, correct answers, exact dashboard fixture and stopwatch procedure for both reported timings",
+    "Whether the participant knew the answer before either attempt; independent timing evidence if available",
     "Actual development hours and a sourced labour cost basis",
     "Annual task frequency and applicable labour cost per hour",
     "One-time deployment/setup costs, annual operating costs, currency and sources"
