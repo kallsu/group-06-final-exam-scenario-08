@@ -1,0 +1,92 @@
+# Replace YOUR_STUDENT_ID with your own ID, keeping the quotes.
+# UTC times are approximate. Check and update them if you have exact chat timestamps.
+student_id: "6804860010"
+entries:
+  - id: AI-01
+    date_utc: "2026-12-12T19:50:00Z"
+    task_ref: "Issue #5, US-01"
+    tool: "ChatGPT WebChat"
+    purpose: "Set up the team's local IoT project and identify the dashboard API."
+    prompt_excerpt: "they said i can start my work. where do i start?"
+    response_excerpt: "Start by opening the team's IoT repository on your laptop. (Excerpt)"
+    decision: "adopted"
+    reason: "I needed to get the merged team code running and see what data the backend could provide."
+    output_used: "Git and Docker Compose guidance, Swagger endpoint checks, and steps for starting the local two-car simulator."
+    verification_method: "I cloned the repository, started the local services, opened Swagger, and ran the simulator in the documented demo configuration."
+    verification_result: "The simulator published all six readings for CAR-01 and CAR-02 every five seconds. The readings API required a run ID. Before publishing, the example run returned reading_not_found."
+    evidence_refs:
+      - "README.md"
+      - "compose.yaml"
+      - "car_simulator.py"
+
+  - id: AI-02
+    date_utc: "2026-12-12T22:57:00Z"
+    task_ref: "Issue #5, US-01 to US-05"
+    tool: "ChatGPT WebChat"
+    purpose: "Generate the first implementation of the two-car mobile dashboard."
+    prompt_excerpt: "what now? let's finish this as fast as we can"
+    response_excerpt: "I built the Issue #5 dashboard against the team's merged code. (Excerpt)"
+    decision: "adopted"
+    reason: "The generated patch used the merged car APIs and kept the existing IoT Lab page available."
+    output_used: "AI-generated dashboard patch with both car panels, a shared history chart, warning indicators and authorised command controls."
+    verification_method: "I checked and applied the patch on my branch, rebuilt the frontend, and opened the dashboard at 390 CSS pixels in Chrome with the real local simulator running."
+    verification_result: "Both cars displayed six readings, timestamps and event IDs, and both appeared in the shared history chart. I committed the applied patch as 170acbd, pushed the branch and requested Vila's PR review."
+    evidence_refs:
+      - "frontend-web/index.html"
+      - "frontend-web/assets/styles/race.css"
+      - "frontend-web/scripts/race.js"
+      - "frontend-web/scripts/race-history.js"
+    limitations: "The assistant ran an automated browser check with simulated API responses, including timeout. My own live browser checks used the local Docker stack."
+
+  - id: AI-03
+    date_utc: "2026-12-12T23:28:00Z"
+    task_ref: "Issue #5, US-03 and US-05"
+    tool: "ChatGPT WebChat"
+    purpose: "Troubleshoot the control token and check reported command outcomes."
+    prompt_excerpt: "still denied"
+    response_excerpt: "Copy the running backend's operator token locally and try the cooling command again. (Summary)"
+    decision: "adapted"
+    reason: "The first command was denied. I noticed the PowerShell block had not run because I had not pressed Enter, then completed it and copied the token locally."
+    output_used: "PowerShell guidance for copying the operator token without printing it and browser steps for testing cooling and rule denial."
+    verification_method: "I loaded the token into the dashboard, issued Increase cooling on CAR-01, and tried it again once the engine no longer required cooling."
+    verification_result: "The first authorised request was shown as applied after the car confirmed a change from 108 to 105 deg C. The command ID was 4f2c2251-67a6-47f5-9251-917a3fa59d18. A repeat request was denied because the saved engine temperature did not require cooling."
+    evidence_refs:
+      - "frontend-web/README.md"
+      - "frontend-web/scripts/race.js"
+
+  - id: AI-04
+    date_utc: "2026-12-12T23:35:00Z"
+    task_ref: "Issue #5, US-01, US-04 and HTTP 503"
+    tool: "ChatGPT WebChat"
+    purpose: "Check simulator recovery, trace a displayed reading, and test the browser response to a database outage."
+    prompt_excerpt: "how do i restart?"
+    response_excerpt: "Restart only the simulator, then compare the displayed 108 deg C reading with history and SQL by event ID. (Summary of testing guidance)"
+    decision: "adopted"
+    reason: "These checks made it possible to trace the displayed value and show how the page behaved when live data was interrupted."
+    output_used: "Simulator restart command, history request, read-only PostgreSQL query, and local PostgreSQL stop and start steps."
+    verification_method: "I stopped and restarted the simulator, compared the dashboard reading with API history and PostgreSQL, then briefly stopped the local database while watching the page."
+    verification_result: "CAR-01 became stale with its last timestamp visible and became fresh after the simulator restarted. Event 702f6753-5c0b-4d13-9661-d133b0b3c3a8 matched in the browser, API and SQL at 108 deg C, observed at 2026-12-12T16:20:20.816325Z. During the database outage the dashboard showed a service-unavailable message and kept the last saved readings. The database container started again."
+    evidence_refs:
+      - "frontend-web/README.md"
+      - "frontend-web/scripts/race.js"
+      - "database/car_telemetry.sql"
+      - "docs/member4/10-api-sql-108c.txt"
+    limitations: "These checks used the local broker. The database start was observed in Docker. Fresh browser readings after the database restart were not recorded in this log."
+
+  - id: AI-05
+    date_utc: "2026-12-12T23:43:00Z"
+    task_ref: "Issue #5 evidence and Member 5 handoff"
+    tool: "ChatGPT WebChat"
+    purpose: "Draft the PR description, the handoff checklist, and the individual YAML evidence files."
+    prompt_excerpt: "can you help me make the ai-use and individual reflection yml files based on what i actually did?"
+    response_excerpt: "Draft both records using the project schemas and the observed local checks. (Summary)"
+    decision: "adapted"
+    reason: "The draft helps organise the record. I am responsible for checking the descriptions, times and evidence references before committing it."
+    output_used: "Draft PR and handoff wording and both individual YAML drafts."
+    verification_method: "Compare the claims in the drafts with my terminal output, screenshots and PR activity. Check that each referenced file exists and that both YAML files match the course templates."
+    verification_result: "The recorded commit, review request and dashboard outcomes match the Git output and screenshots shared in the session. The drafts were checked against the individual record schemas using a temporary example ID."
+    evidence_refs:
+      - "frontend-web/README.md"
+      - "template/ai-use.example.yml"
+      - "template/individual-reflections.example.yml"
+    limitations: "UTC times are approximate conversation times. Vila's review and final external broker verification were still pending when this draft was prepared."
