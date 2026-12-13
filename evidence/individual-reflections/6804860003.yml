@@ -1,4 +1,4 @@
-
+﻿
 {
   "student_id": "6804860003",
   "reflections": [
@@ -49,8 +49,8 @@
       "reflection": "During integration testing, another laptop could not access the dashboard. I used the docker port command and identified that the frontend was bound to the localhost address. I used ipconfig to find the host laptop's Wi-Fi IPv4 address and temporarily changed the frontend port binding in compose.yaml. I recreated only the frontend container without restarting the ingestion service or database. Both laptops were then able to access the same dashboard. When an authorised control command was executed on one laptop, the updated sensor readings appeared on the other laptop. This network configuration was temporary and was not required for the ingestion source code.",
       "evidence_refs": [
         "compose.yaml",
-        "frontend-web",
-        "backend-api/app"
+        "frontend-web/nginx.conf",
+        "frontend-web/scripts/race.js"
       ]
     },
     {
@@ -87,3 +87,4 @@
   ],
   "integrity_confirmation": true
 }
+
