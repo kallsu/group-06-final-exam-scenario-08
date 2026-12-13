@@ -1,11 +1,27 @@
 {
-  "group_id": "group-demo",
+  "group_id": "group-06",
   "scenario_id": "S08",
   "project_title": "F1 Insight Hub",
   "members": [
     {
-      "student_id": "00000001",
-      "github_username": "example-student"
+      "student_id": "6704860009",
+      "github_username": "T-K-Myat"
+    },
+    {
+      "student_id": "6704864026",
+      "github_username": "Ryan"
+    },
+    {
+      "student_id": "6804860003",
+      "github_username": "ZukooooHere"
+    },
+    {
+      "student_id": "6804860008",
+      "github_username": "VilaManivong"
+    },
+    {
+      "student_id": "6804860010",
+      "github_username": "6804860010-crypto"
     }
   ],
   "paths": {
@@ -91,3 +107,11 @@
     "probe_fixture": "fixtures/baseline-temperature.json"
   }
 }
+```[cite: 7, 8]
+
+### Quick Schema Check on Your 5 Members
+* All five student IDs are 10-digit numbers (`6704860009`, `6704864026`, `6804860003`, `6804860008`, `6804860010`), which fit `^[0-9]{4,20}$`[cite: 8].
+* All five GitHub usernames (`T-K-Myat`, `Ryan`, `ZukooooHere`, `VilaManivong`, `6804860010-crypto`) fit `^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$`[cite: 8].
+* Notice `group.schema.yml` does not include a `name` property inside `members` (`additionalProperties: false` only allows `student_id` and `github_username`), so keeping only those two fields per member avoids a validation error[cite: 8].
+
+Do you know your exact `group_id` to put in place of `"group-06"`, or would you like to work on another file or task next?
