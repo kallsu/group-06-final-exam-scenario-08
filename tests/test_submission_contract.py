@@ -23,7 +23,8 @@ class SubmissionContractTests(unittest.TestCase):
         group = load(ROOT / "template/group.example.yml")
         for name in [*group["paths"]["dependencies"], group["paths"]["compose"],
                      group["runtime"]["probe_fixture"], "fixtures/scenario-cases.yml",
-                     "mqtt_connection.py", "registration_client.py", "group.yml",
+                     "mqtt_connection.py", "registration_client.py",
+                     "car_model.py", "car_simulator.py", "group.yml",
                      "README.md", "SCENARIO.md", "RUBRIC.md", "STUDENT-GUIDE.md",
                      "AI-EVIDENCE.md", "GITHUB-ACTIONS.md"]:
             shutil.copy(ROOT / name, self.root / name)
