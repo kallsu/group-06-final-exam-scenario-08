@@ -1,0 +1,69 @@
+student_id: "6704864026"
+reflections:
+  - topic: "Member 1 contribution"
+    reflection: >-
+      I was responsible for the simulated cars and their MQTT interface in
+      issue #2. I set up the local Mosquitto broker, ran CAR-01 and CAR-02
+      using the same Python model, and checked that each car published its six
+      readings. I added the startup steps, message examples, fixture reset
+      instructions, and verification commands to the README for Member 2.
+      I committed the simulator and README as e8ad21b and opened PR #7.
+    evidence_refs:
+      - "car_model.py"
+      - "car_simulator.py"
+      - "README.md"
+
+  - topic: "How I used and checked AI assistance"
+    reflection: >-
+      I asked Codex to guide me through the car simulation step by step. I used
+      its Python examples and test commands as I worked through my assignment.
+      I ran the simulator in my checkout and checked the actual messages in a
+      separate MQTT subscriber. I sent a cooling command to CAR-01, matched
+      the command ID to its reply, and saw the temperature drop from 108°C
+      to 105°C. I sent the same command again and saw the duplicate message
+      in the simulator log. I also loaded S08-X05 and checked that CAR-01
+      reported a tyre warning at 115°C. Codex helped draft this reflection
+      and the AI-use record.
+    evidence_refs:
+      - "car_simulator.py"
+      - "fixtures/scenario-cases.yml"
+      - "README.md"
+
+  - topic: "Teammate feedback and the overtake battery cutoff"
+    reflection: >-
+      Zuko pointed out that overtake should switch off when a tick drops the
+      battery below 20% and that the MQTT reply should still report the boost
+      from that tick. With Codex's help I applied the feedback in the model
+      and simulator. I ran model checks and then repeated the checks over the
+      local broker. I observed 30% go to 28% and 22% go to 20% with overtake
+      still enabled. Starting at 20% gave one 0.5 m/s² boost, dropped the
+      battery to 18%, and disabled overtake. Starting at 19% gave no boost
+      and left battery at 19%. I pushed the fix to PR #7 as commit a81111c.
+    evidence_refs:
+      - "SCENARIO.md"
+      - "car_model.py"
+      - "car_simulator.py"
+
+  - topic: "Local verification and GitHub project checks"
+    reflection: >-
+      My recorded command tests used synthetic data and the local MQTT broker.
+      The first GitHub project check I inspected stopped before running tests
+      because evidence/group-answer.yml was missing. I flagged that shared
+      evidence dependency on the PR. I can reproduce the simulator checks
+      using the commands in the README and use the subscriber output to
+      explain how a command and its separate state reply are matched.
+    evidence_refs:
+      - "README.md"
+      - ".github/workflows/check-project.yml"
+      - "STUDENT-GUIDE.md"
+
+ai_entry_ids:
+  - "AI-01"
+  - "AI-02"
+  - "AI-03"
+  - "AI-04"
+  - "AI-05"
+  - "AI-06"
+  - "AI-07"
+  - "AI-08"
+integrity_confirmation: true
