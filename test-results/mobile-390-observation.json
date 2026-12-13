@@ -1,0 +1,27 @@
+{
+  "recorded_date": "2026-12-13",
+  "tested_revision": "32eb1e24d22a4a5bbf8d72f809c6b63492f2dfaf",
+  "run_id": "synthetic-run-01",
+  "viewport_css_pixels": {"width": 390, "height": 844},
+  "document_scroll_width_css_pixels": 375,
+  "screenshot": "test-results/mobile-390-dashboard.jpg",
+  "observation": "The screenshot shows the CAR-01 readings arranged in two columns at phone width. The document width was no greater than the viewport width. This capture does not independently verify every dashboard control or the complete page.",
+  "displayed_reading": {
+    "car_id": "CAR-01",
+    "sensor_field": "engine_temperature",
+    "value": 108,
+    "unit": "deg C",
+    "event_id": "3c524ae4-bc3c-4528-84b5-59b0ac6a0810",
+    "displayed_time": "12/13/26, 6:21:26 PM"
+  },
+  "database_comparison": {
+    "table": "car_telemetry_events",
+    "event_id": "3c524ae4-bc3c-4528-84b5-59b0ac6a0810",
+    "car_id": "CAR-01",
+    "sensor_field": "engine_temperature",
+    "numeric_value": 108,
+    "unit": "deg C",
+    "observed_at_utc": "2026-12-13T11:21:26.398711Z",
+    "result": "Event ID, car, reading, unit and timestamp match the screenshot (display time is UTC+7)."
+  }
+}
