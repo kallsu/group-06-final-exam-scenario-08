@@ -1,0 +1,41 @@
+{
+  "student_id": "6804860008",
+  "reflections": [
+    {
+      "topic": "Contribution and collaboration",
+      "reflection": "As Member 3, I asked Codex to explain the existing system and guide the backend work step by step. Codex implemented and tested the car readings/history APIs, shared rules, freshness checks and authorised command/state flow. The Member 3 work was committed under my GitHub identity as 49346dd and merged. I need to review and explain the code and distinguish my direction and hands-on actions from the AI's implementation.",
+      "evidence_refs": [
+        "backend-api/app/routes/telemetry_routes.py",
+        "backend-api/app/services/car_command_service.py",
+        "configurations/car_rules.py",
+        "tests/test_car_commands_api.py"
+      ]
+    },
+    {
+      "topic": "Failure testing and recovery",
+      "reflection": "I followed the guided VS Code terminal steps and reported the observed duplicate, invalid-reading, failed-write and read-outage results. I saw one raw and one processed record after duplicate delivery, zero records for invalid input, raw preservation when the processed write failed, and a 503 during a database outage followed by recovery of the same event. Codex later performed additional isolated tests and captured results; those automated checks were not my independent manual runs.",
+      "evidence_refs": [
+        "evidence/debugging.yml",
+        "test-results/failure-checks.json",
+        "test-results/failure-checks-readme.md"
+      ]
+    },
+    {
+      "topic": "AI use, verification and limitations",
+      "reflection": "AI helped me understand the system, produced code and guided tests. I should check the code, actual results and published AI-use rules myself, retain honest attribution, and be able to explain my decisions in the viva. I reported 25 seconds manually and 14 seconds for the dashboard; the evidence still needs confirmation of the participant, procedure, actual answers and exact fixture. The answer was discussed in chat before these reports, and the participant's prior knowledge is unknown.",
+      "evidence_refs": [
+        "evidence/ai-use/6804860008.yml",
+        "evidence/cost-benefit.yml",
+        "test-results/cost-timing-observation.json"
+      ]
+    }
+  ],
+  "ai_entry_ids": [
+    "AI-01",
+    "AI-02",
+    "AI-03",
+    "AI-04",
+    "AI-05"
+  ],
+  "integrity_confirmation": true
+}

@@ -1,0 +1,109 @@
+{
+  "student_id": "6804860008",
+  "entries": [
+    {
+      "id": "AI-01",
+      "date_utc": "2026-12-12T09:26:20Z",
+      "task_ref": "Member 3 backend, US-01 to US-05",
+      "tool": "Codex desktop assistant",
+      "purpose": "Understand the Member 3 backend task and develop car reading, rule and command interfaces.",
+      "prompt_excerpt": "im member 3 explain what is there and what I need to do; ook lets start",
+      "response_excerpt": "Make the server give you the temperature that's already saved in the database. (Short excerpt; surrounding explanation omitted.)",
+      "decision": "adapted",
+      "reason": "I asked for a simple explanation and then chose to continue the backend work in small steps with AI assistance.",
+      "output_used": "Codex implemented car telemetry and history endpoints, shared race rules, freshness checks and authorised command/state handling on the Member 3 branch; commit 49346dd identifies that work.",
+      "verification_method": "I followed the assistant's guided local checks and reported dashboard observations; Codex ran API, simulator and SQL tests and checked local MQTT command/state messages. The assistant's checks are distinguished from my reported observations.",
+      "verification_result": "Codex reported local cooling 108 to 105°C, overtake boost and battery reduction, and passing car API, simulator and isolated SQL tests. I later reported using the running dashboard. I have not supplied an independent test log for every feature.",
+      "evidence_refs": [
+        "backend-api/app/routes/telemetry_routes.py",
+        "backend-api/app/services/car_command_service.py",
+        "configurations/car_rules.py",
+        "tests/test_car_commands_api.py",
+        "tests/test_car_repository.py"
+      ],
+      "limitations": "The timestamp is the UTC commit time of 49346dd, used as an approximate anchor; exact interaction times are not available in this record. Work was performed with Codex desktop rather than the browser WebChat method named in the draft guide; check the published course rules. Do not claim I independently authored or verified AI-generated code. Review interaction list for omissions."
+    },
+    {
+      "id": "AI-02",
+      "date_utc": "2026-12-13T08:32:23Z",
+      "task_ref": "F-01 to F-04 failure and recovery testing",
+      "tool": "Codex desktop assistant",
+      "purpose": "Follow guided MQTT and SQL tests, then record actual failure and recovery observations.",
+      "prompt_excerpt": "lets finish the Failure and recovery testing; fill it for me",
+      "response_excerpt": "If the same sensor message arrives twice, the system should save it only once. (Short excerpt.)",
+      "decision": "adapted",
+      "reason": "I used the guided commands and reported the actual counts, rejection, outage and recovery results instead of copying example results.",
+      "output_used": "Guided duplicate, invalid-value, failed-write and read-outage procedures, plus a draft debugging record. Codex subsequently ran additional isolated tests and recorded those separately.",
+      "verification_method": "I ran the supplied commands in the VS Code terminal and reported SQL counts and trace outcomes. Codex queried saved event IDs and later ran independent local observer and reset/rerun checks.",
+      "verification_result": "I reported duplicate raw/processed counts of 1/1, invalid counts 0/0 with numeric rejection, failed-write counts 1/0 and a successful fresh 1/1 event. I reported HTTP 503 during database outage and the same 108°C event readable after recovery. Codex's separate isolated results are in test-results/failure-checks.json.",
+      "evidence_refs": [
+        "evidence/debugging.yml",
+        "test-results/failure-checks.json",
+        "test-results/failure-checks-readme.md",
+        "tools/reset_run.py"
+      ],
+      "limitations": "The UTC timestamp anchors the first saved duplicate trace, not an exact AI prompt time. PostgreSQL was deliberately stopped or the processed table renamed for local tests and restored; no external broker test was claimed. Check course rules and add any material omitted interactions."
+    },
+    {
+      "id": "AI-03",
+      "date_utc": "2026-12-13T10:21:07Z",
+      "task_ref": "US-07 / S08-R30 cost comparison",
+      "tool": "Codex desktop assistant",
+      "purpose": "Understand the manual versus dashboard timing task and record reported times and arithmetic.",
+      "prompt_excerpt": "how do I do the manual test?; 25 second; 14 sec",
+      "response_excerpt": "The dashboard time is 14 seconds, compared with 25 seconds manually—a difference of −11 seconds. (Short excerpt.)",
+      "decision": "adapted",
+      "reason": "I supplied the two reported times and used the calculation while leaving unsupported financial projections unknown.",
+      "output_used": "Cost-benefit draft and timing observation record with manual 25 s, prototype 14 s and difference -11 s.",
+      "verification_method": "Check that prototype minus manual is 14 - 25 = -11 seconds; review the recorded missing inputs and limitations.",
+      "verification_result": "Codex checked the cost schema and arithmetic. The reported times were not independently verified in this record; participant identity, correct responses and exact fixture/procedure still need confirmation.",
+      "evidence_refs": [
+        "evidence/cost-benefit.yml",
+        "test-results/cost-timing-observation.json",
+        "fixtures/scenario-cases.yml"
+      ],
+      "limitations": "UTC timestamp is the timing-record commit time, an approximate anchor. The correct answer was discussed in chat before reported timings; participant prior knowledge is unknown. No annual frequency or financial costs were supplied."
+    },
+    {
+      "id": "AI-04",
+      "date_utc": "2026-12-13T07:38:49Z",
+      "task_ref": "Local Docker startup and telemetry storage",
+      "tool": "Codex desktop assistant",
+      "purpose": "Investigate why the car dashboard was empty after starting the simulator.",
+      "prompt_excerpt": "I still see this; now what",
+      "response_excerpt": "The simulator was sending car readings, but your older database didn't have the new car tables. (Short excerpt.)",
+      "decision": "adapted",
+      "reason": "I followed the guided VS Code steps and let Codex inspect the running services and apply the repository's existing migration.",
+      "output_used": "Local car-telemetry database migration and guidance to reload the dashboard.",
+      "verification_method": "Codex inspected ingestion logs, applied database/car_telemetry.sql to the existing local database, queried car record counts and checked the API response.",
+      "verification_result": "Codex observed the migration commit, 12 stored readings for each car and an HTTP 200 response from the CAR-01 readings API. I later reported the dashboard tests worked.",
+      "evidence_refs": [
+        "database/car_telemetry.sql",
+        "README.md",
+        "ingestion/database.py"
+      ],
+      "limitations": "UTC timestamp is the approximate time of the API check, not the original prompt time. Counts were observed by Codex, not independently recorded by me. The migration preserved existing data."
+    },
+    {
+      "id": "AI-05",
+      "date_utc": "2026-12-12T09:26:20Z",
+      "task_ref": "US-04 freshness and US-05 command feedback",
+      "tool": "Codex desktop assistant",
+      "purpose": "Understand stale data and the difference between command acceptance and confirmation.",
+      "prompt_excerpt": "whats stale data and continue after explaining; whats the API test and car-command endpoint explain the concept. and continue working",
+      "response_excerpt": "Stale data is an old reading that may no longer describe the car. (Short excerpt.)",
+      "decision": "adapted",
+      "reason": "The explanation helped me follow the freshness and command-control work and later perform the simulator stop/restart test.",
+      "output_used": "Shared freshness checks and a command endpoint which checks access, data and rules before sending commands and tracks matching state reports.",
+      "verification_method": "Codex ran API boundary tests and local MQTT command checks; I later followed the guided stop/restart procedure and reported that it worked.",
+      "verification_result": "Codex reported the saved readings became stale after 15 seconds and observed matching cooling and overtake state reports. I reported the simulator stop/restart test worked; my own screenshot evidence was not supplied.",
+      "evidence_refs": [
+        "backend-api/app/services/telemetry_service.py",
+        "backend-api/app/services/car_command_service.py",
+        "tests/test_car_readings_api.py",
+        "tests/test_car_commands_api.py"
+      ],
+      "limitations": "UTC timestamp is the approximate Member 3 commit anchor, not the exact prompt time. Checks were local and do not establish external MQTT or production security."
+    }
+  ]
+}
