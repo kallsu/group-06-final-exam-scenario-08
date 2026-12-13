@@ -1,0 +1,52 @@
+# Replace YOUR_STUDENT_ID with your own ID, keeping the quotes.
+# Confirm the statements below before submitting.
+student_id: "6804860010"
+reflections:
+  - topic: "My contribution to Issue #5"
+    reflection: >-
+      I was responsible for the two-car mobile dashboard. ChatGPT generated the
+      first dashboard patch using our team's merged API. I set up the local demo,
+      applied the patch on my own branch, rebuilt the frontend and tested it in
+      Chrome at 390 pixels. I checked that both cars showed all six readings and
+      appeared in the shared history. I took screenshots, pushed commit 170acbd,
+      opened the pull request and requested Vila's review.
+    evidence_refs:
+      - "frontend-web/index.html"
+      - "frontend-web/scripts/race.js"
+      - "frontend-web/scripts/race-history.js"
+
+  - topic: "Checking a real reading and a command result"
+    reflection: >-
+      I learned how to follow one reading from the dashboard back to the
+      database. I used event ID 702f6753-5c0b-4d13-9661-d133b0b3c3a8 and found the
+      same 108 deg C reading in the browser, API history and PostgreSQL. I also
+      learned that accepting a command and applying it are separate steps. The
+      dashboard showed Applied after the simulator reported that the engine
+      dropped from 108 to 105 deg C. When I tried the same action again, the
+      dashboard showed the backend's denial because cooling was no longer needed.
+    evidence_refs:
+      - "frontend-web/README.md"
+      - "frontend-web/scripts/race.js"
+      - "database/car_telemetry.sql"
+      - "docs/member4/10-api-sql-108c.txt"
+
+  - topic: "Using AI responsibly and preparing the handoff"
+    reflection: >-
+      I used ChatGPT for code, setup, troubleshooting and draft documentation.
+      I checked the results in my own browser and terminal before relying on
+      them. For example, I saw the last timestamp remain visible when I stopped
+      the simulator and saw fresh readings after restarting it. I also observed
+      the service-unavailable message after stopping the local database. The
+      timeout display was checked using a simulated API response, and the live
+      results I captured were from the local broker. Member 5 can use the browser
+      steps in the frontend README to repeat the checks on the merged revision.
+    evidence_refs:
+      - "frontend-web/README.md"
+      - "frontend-web/scripts/race.js"
+ai_entry_ids:
+  - "AI-01"
+  - "AI-02"
+  - "AI-03"
+  - "AI-04"
+  - "AI-05"
+integrity_confirmation: true

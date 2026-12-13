@@ -1,0 +1,27 @@
+Issue #5 — CAR-01 dashboard, API and PostgreSQL reading comparison
+Source: PowerShell output captured during the local Docker demo and pasted into chat.
+Run ID: synthetic-run-01
+The matching dashboard screenshot shows 108 deg C and Cooling required.
+The API and PostgreSQL outputs below match the dashboard's source event ID.
+
+PowerShell commands and API result
+----------------------------------
+$eventId = '702f6753-5c0b-4d13-9661-d133b0b3c3a8'
+$historyUrl = 'http://localhost:18080/api/v1/cars/CAR-01/history?run_id=synthetic-run-01&sensor_field=engine_temperature&start=2026-12-12T16:20:19Z&end=2026-12-12T16:20:22Z'
+(Invoke-RestMethod -Uri $historyUrl).items |
+    Where-Object { $_.event_id -eq $eventId } |
+    Format-List event_id, value, unit, observed_at
+
+event_id    : 702f6753-5c0b-4d13-9661-d133b0b3c3a8
+value       : 108
+unit        : deg C
+observed_at : 2026-12-12T16:20:20.816325+00:00
+
+PowerShell command and PostgreSQL result
+---------------------------------------
+docker compose --env-file .env.member3 -p s08-member3 exec -T postgres psql -U telemetry -d telemetry -c "SELECT event_id, numeric_value, unit, observed_at FROM car_telemetry_events WHERE event_id = '$eventId';"
+
+               event_id               | numeric_value | unit  |          observed_at
+--------------------------------------+---------------+-------+-------------------------------
+ 702f6753-5c0b-4d13-9661-d133b0b3c3a8 |           108 | deg C | 2026-12-12 16:20:20.816325+00
+(1 row)
