@@ -1,7 +1,7 @@
 student_id: "6704860009"
 entries:
   - id: AI-01
-    date_utc: "<2026-12-13T03:46:25Z>"
+    date_utc: "2026-12-13T03:46:25Z"
     task_ref: US-06
     tool: "<AI assistant / tool name used>"
     model: "<Exact model name if known>"
