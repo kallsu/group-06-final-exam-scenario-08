@@ -9,7 +9,6 @@
         "frontend-web/scripts/race.js",
         "backend-api/app/routes/telemetry_routes.py",
         "fixtures/scenario-cases.yml",
-        "test-results/mobile-390-dashboard.jpg",
         "test-results/mobile-390-observation.json"
       ]
     },
