@@ -4,7 +4,7 @@
   "reflections": [
     {
       "topic": "Personal contribution",
-      "reflection": "As Member 2, I was responsible for MQTT ingestion, telemetry validation and database storage. I extended the existing project structure to receive six types of sensor readings from CAR-01 and CAR-02. I added separate tables for raw messages and processed readings and provided database queries for Member 3.",
+      "reflection": "As Member 2, I was responsible for MQTT ingestion, telemetry validation and database storage. I extended the existing project structure to receive six types of sensor readings from CAR-01 and CAR-02. I implemented validation for event IDs, Run IDs, car IDs, timestamps, sensor fields, units and numeric values. I added separate tables for raw messages and processed readings, implemented duplicate prevention and provided database queries for Member 3.",
       "evidence_refs": [
         "database/car_telemetry.sql",
         "ingestion/database.py",
@@ -14,41 +14,76 @@
       ]
     },
     {
-      "topic": "Challenges and problem solving",
-      "reflection": "One challenge was meeting the F-02 requirement, which requires the original message to remain available when a processed database write fails. I used two separate transactions within the same PostgreSQL database. I tested this by deliberately causing a processed write failure and confirmed that the raw message was still stored. I also fixed Python indentation errors before rebuilding the Docker container.",
-      "evidence_refs": [
-        "ingestion/database.py",
-        "ingestion/subscriber.py",
-        "ingestion/worker.py"
-      ]
-    },
-    {
-      "topic": "Testing and verification",
-      "reflection": "I tested valid readings from both cars, duplicate events, invalid numeric input and processed database write failures. Both cars stored six readings each. Duplicate events produced only one raw and one processed record. Invalid input was rejected. The failed processed write preserved the raw message, and a fresh event was stored successfully after restoring database writes.",
+      "topic": "Database failure and duplicate testing",
+      "reflection": "I tested the ingestion pipeline using the local MQTT broker. For F-01, I published the same event twice and confirmed that the raw and processed tables each contained one record. For F-02, I temporarily added a CHECK constraint to reject a specific processed event. The raw table contained one record while the processed table contained zero records. I removed the temporary constraint after testing. For F-03, I published an invalid numeric value and confirmed through the ingestion logs that the message was rejected with the error Sensor value must be numeric. For F-04, I stopped PostgreSQL and observed that the dashboard displayed unavailable readings and disabled control commands. After restarting PostgreSQL, both cars returned to a fresh state. These were additional local integration checks alongside the group's existing failure testing.",
       "evidence_refs": [
         "database/car_telemetry.sql",
         "ingestion/database.py",
-        "ingestion/car_transformer.py"
+        "ingestion/car_transformer.py",
+        "ingestion/worker.py",
+        "evidence/debugging.yml"
+      ]
+    },
+    {
+      "topic": "External MQTT troubleshooting",
+      "reflection": "One major challenge was connecting to the required external MQTT broker, test.mosquitto.org on port 1883. The MQTT connection repeatedly disconnected during earlier testing. I investigated the issue using standalone Mosquitto publisher tests and compared the results with the local MQTT broker. I completed local integration testing first to confirm that the application worked correctly. When I tested the external broker again, I received successful CONNACK and PUBACK responses. I then started a separate Docker environment using compose.external.yaml and a unique Run ID. The exact cause of the earlier connection failures was not confirmed, but external integration was successfully established without changing the ingestion implementation.",
+      "evidence_refs": [
+        "compose.yaml",
+        "compose.external.yaml",
+        "mqtt_connection.py",
+        "ingestion/subscriber.py"
+      ]
+    },
+    {
+      "topic": "External database verification",
+      "reflection": "I verified external MQTT ingestion using the Run ID group06-s08-20261213160736. I queried PostgreSQL and confirmed that both cars had all six sensor fields stored successfully. Each sensor field contained nine records at the time of verification, giving a total of 108 processed records across twelve sensor streams. I later cloned and pulled the latest repository again and successfully started another external run using group06-demo-20261213170214. Both cars displayed fresh readings without requiring changes to the ingestion source code.",
+      "evidence_refs": [
+        "compose.external.yaml",
+        "car_simulator.py",
+        "ingestion/database.py",
+        "database/car_telemetry.sql"
+      ]
+    },
+    {
+      "topic": "Integration and independent device access",
+      "reflection": "During integration testing, another laptop could not access the dashboard. I used the docker port command and identified that the frontend was bound to the localhost address. I used ipconfig to find the host laptop's Wi-Fi IPv4 address and temporarily changed the frontend port binding in compose.yaml. I recreated only the frontend container without restarting the ingestion service or database. Both laptops were then able to access the same dashboard. When an authorised control command was executed on one laptop, the updated sensor readings appeared on the other laptop. This network configuration was temporary and was not required for the ingestion source code.",
+      "evidence_refs": [
+        "compose.yaml",
+        "frontend-web",
+        "backend-api/app"
+      ]
+    },
+    {
+      "topic": "Automated testing and scoped reset",
+      "reflection": "I ran the existing broker pipeline tests using Python's unittest framework because pytest was not installed inside the backend container. All nine tests passed. I also tested scoped database deletion by creating a separate test run containing one raw and one processed record. I deleted the processed record first because it contained a foreign key referencing the raw record. Both test records were removed while the original simulation records remained available. This verified scoped SQL deletion of the telemetry tables.",
+      "evidence_refs": [
+        "tests/test_broker_pipeline.py",
+        "database/car_telemetry.sql",
+        "ingestion/database.py"
       ]
     },
     {
       "topic": "Learning and limitations",
-      "reflection": "Through this project, I learned how MQTT communication, data validation and database transactions work together. I also learned why checking actual database records is important. The current system does not automatically replay failed processed events, but their accepted raw messages remain available for inspection.",
+      "reflection": "Through this project, I learned how MQTT communication, data validation, PostgreSQL transactions and Docker networking work together. I learned to investigate problems separately instead of immediately modifying working code. I also understood the importance of verifying actual database records rather than relying only on the dashboard. The current implementation does not automatically replay failed processed events, although accepted raw messages remain available for inspection. The external MQTT broker is a public service, so its availability cannot be guaranteed. Recovery of every message published during a database outage was not verified.",
       "evidence_refs": [
         "ingestion/database.py",
-        "ingestion/worker.py"
+        "ingestion/worker.py",
+        "ingestion/car_transformer.py",
+        "compose.external.yaml"
       ]
     },
     {
       "topic": "AI verification",
-      "reflection": "ChatGPT assisted with testing guidance and documentation",
+      "reflection": "I used ChatGPT to assist with debugging, integration testing.I checked Docker logs, inspected PostgreSQL records and verified the dashboard behaviour. When suggested commands failed,I reported the actual errors and used corrected commands. The final observations were based on the tests performed on my laptop.",
       "evidence_refs": [
         "evidence/ai-use/6804860003.yml"
       ]
     }
   ],
   "ai_entry_ids": [
-    "AI-01"
+    "AI-01",
+    "AI-02",
+    "AI-03"
   ],
   "integrity_confirmation": true
 }

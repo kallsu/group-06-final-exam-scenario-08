@@ -7,14 +7,14 @@
       "date_utc": "2026-12-11T10:30:00Z",
       "task_ref": "Issue #3, US-01, US-06",
       "tool": "ChatGPT",
-      "purpose": "Testing guidance and documentation",
-      "prompt_excerpt": "help me check and test the ingestion and database functionality.",
-      "response_excerpt": "Verify raw and processed records using SQL queries and check MQTT ingestion logs. (Summary)",
+      "purpose": "Ingestion and database implementation guidance",
+      "prompt_excerpt": "Help me check and test the ingestion and database functionality.",
+      "response_excerpt": "Verify MQTT message validation, raw and processed storage, duplicate prevention and database queries. (Summary)",
       "decision": "adapted",
-      "reason": "The guidance helped me verify the ingestion and database requirements.",
-      "output_used": "ChatGPT was used to assist with testing guidance and documentation.",
-      "verification_method": "Executed MQTT publishing commands, SQL queries and Docker log checks.",
-      "verification_result": "Both cars stored six readings each. Duplicate events produced one raw and one processed record. Invalid numeric input produced no records. A failed processed write preserved the raw message. A fresh event was stored after restoring database writes. Event lookup, latest readings and history queries were verified.",
+      "reason": "The guidance helped me understand and verify the ingestion and database requirements.",
+      "output_used": "Implementation guidance, MQTT publishing commands and SQL verification queries.",
+      "verification_method": "Executed MQTT publishing commands, checked ingestion logs and queried PostgreSQL.",
+      "verification_result": "Both cars successfully stored six types of sensor readings. Raw and processed storage, event lookup, latest readings and history queries were verified.",
       "evidence_refs": [
         "database/car_telemetry.sql",
         "ingestion/database.py",
@@ -22,7 +22,51 @@
         "ingestion/subscriber.py",
         "ingestion/worker.py"
       ],
-      "limitations": "Automatic replay is not implemented. The ingestion service does not handle duplicate events or invalid numeric input. The backend API does not support event replay or deletion.",
+      "limitations": "Automatic replay of failed processed events is not implemented. Accepted raw messages remain available for inspection."
+    },
+    {
+      "id": "AI-02",
+      "date_utc": "2026-12-13T09:07:36Z",
+      "task_ref": "External MQTT troubleshooting and fresh repository verification",
+      "tool": "ChatGPT",
+      "purpose": "Investigate external MQTT connection failures and verify a reproducible external setup.",
+      "prompt_excerpt": "Help me fix and run the external MQTT connection. (Summary)",
+      "response_excerpt": "Test the external broker separately using Mosquitto Publisher, verify local integration and start a separate external Docker environment with a unique Run ID. (Summary)",
+      "decision": "adapted",
+      "reason": "Testing the broker separately helped identify connectivity problems without unnecessarily modifying the ingestion code.",
+      "output_used": "Mosquitto publishing commands, Docker Compose commands, simulator startup commands and log verification guidance.",
+      "verification_method": "Tested the external broker, checked gateway and ingestion logs, started the simulator and queried PostgreSQL. Repeated the external setup using a freshly cloned repository.",
+      "verification_result": "The broker returned successful CONNACK and PUBACK responses. Run group06-s08-20261213160736 stored 108 processed records across twelve sensor streams. A second run, group06-demo-20261213170214, also displayed fresh readings from both cars using the newly cloned repository.",
+      "evidence_refs": [
+        "compose.yaml",
+        "compose.external.yaml",
+        "mqtt_connection.py",
+        "car_simulator.py",
+        "ingestion/subscriber.py",
+        "ingestion/database.py"
+      ],
+      "limitations": "The exact cause of the earlier intermittent connection failures was not confirmed. Public broker availability cannot be guaranteed. The fresh setup did not repeat every failure test."
+    },
+    {
+      "id": "AI-03",
+      "date_utc": "2026-12-13T10:55:00Z",
+      "task_ref": "Individual reflection and evidence preparation",
+      "tool": "ChatGPT",
+      "purpose": "Organise my individual contribution, debugging activities and verification results.",
+      "prompt_excerpt": "Summarize my work and improve my grammer. (Summary)",
+      "response_excerpt": "Document the actual contributions, observed test results, external MQTT troubleshooting and remaining limitations using the repository evidence structure. (Summary)",
+      "decision": "adapted",
+      "reason": "The guidance helped me organise my evidence clearly and follow the required structure.",
+      "output_used": "Draft individual reflection and AI-use declaration.",
+      "verification_method": "Compare the drafted evidence with actual terminal outputs, database results and repository evidence examples.",
+      "verification_result": "The draft records my ingestion contribution, additional failure tests, external MQTT verification and network troubleshooting. It distinguishes my testing from the existing group debugging evidence. Final schema validation and review are still required.",
+      "evidence_refs": [
+        "evidence/individual-reflections/6804860003.yml",
+        "evidence/debugging.yml",
+        "template/ai-use.example.yml",
+        "AI-EVIDENCE.md"
+      ],
+      "limitations": "AI assisted with writing and organisation. I remain responsible for verifying the accuracy and integrity of the evidence."
     }
   ]
 }
